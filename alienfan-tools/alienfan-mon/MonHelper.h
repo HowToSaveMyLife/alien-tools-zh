@@ -33,6 +33,7 @@ public:
 	void SetPowerMode(byte newMode);
 	int GetFanRPM(int fanID);
 	WORD GetSensorData(bool forced = false);
+	int GetFanBoost(int fanID);
 	void ResetBoost();
 	void SetOC();
 	void SetCpuModes();

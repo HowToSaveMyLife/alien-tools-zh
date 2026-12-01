@@ -53,7 +53,7 @@ void MonHelper::ResetBoost() {
 }
 
 void MonHelper::Run() {
-	if (!powerMode && !monThread) {
+	if ((!powerMode || fan_conf->forceControl) && !monThread) {
 		monThread = new ThreadHelper(CMonProc, this, fan_conf->pollingRate, THREAD_PRIORITY_NORMAL/*THREAD_PRIORITY_BELOW_NORMAL*/);
 		DebugPrint("Mon thread start.\n");
 	}
@@ -69,7 +69,7 @@ void MonHelper::Finish() {
 }
 
 void MonHelper::ToggleMode() {
-	if (powerMode) {
+	if (powerMode && !fan_conf->forceControl) {
 		Finish();
 		return;
 	}
@@ -137,7 +137,7 @@ int MonHelper::GetPowerMode() {
 #ifdef _DEBUG
 	int res = acpi->GetGMode() ? powerSize : acpi->GetPower();
 	//DebugPrint("Mon: BIOS mode " + to_string(res) + ", current " + to_string(powerMode) + "\n");
-	return res;
+	return res < 0 ? powerMode : res;
 #else
 	return acpi->GetGMode() ? powerSize : acpi->GetPower();
 #endif // _DEBUG
@@ -188,8 +188,15 @@ WORD MonHelper::GetSensorData(bool forced) {
 		for (byte i = 0; i < fansize; i++) {
 			fanRpm[i] = GetFanRPM(i);
 		}
+		//DebugPrint("Mon: Sensor data updated!\n");
 	}
 	return GetPowerMode();
+}
+
+// For buggy R7 bios - it not report fan boost
+int MonHelper::GetFanBoost(int fanID) {
+	int boost = acpi->GetFanBoost(fanID);
+	return boost < 0 ? fan_conf->GetRawBoost(lastBoost[fanID], fanID) : boost;
 }
 
 void CMonProc(LPVOID param) {
@@ -208,7 +215,7 @@ void CMonProc(LPVOID param) {
 		src->powerMode = src->GetSensorData(true);
 		src->SetCurrentMode();
 
-		if (!src->powerMode && src->modified) {
+		if (src->modified && (!src->powerMode || fan_conf->forceControl)) {
 			//DebugPrint("Mon: Boost calc started\n");
 			int cBoost;
 			for (auto& cIter : active->fanControls) {
@@ -233,9 +240,9 @@ void CMonProc(LPVOID param) {
 					}
 				}
 				// Set boost
-				int curBoostRaw = (int)round((fan_conf->GetFanScale(fanID) * curBoost) / 100.0);
+				int curBoostRaw = fan_conf->GetRawBoost(curBoost, fanID);
 				if (curBoostRaw < 101 || !src->fanSleep[fanID]) {
-					byte boostOld = src->acpi->GetFanBoost(fanID);
+					byte boostOld = src->GetFanBoost(fanID);
 					// Check overboost tricks...
 					if (boostOld < 90 && curBoostRaw > 100) {
 						curBoostRaw = 100;

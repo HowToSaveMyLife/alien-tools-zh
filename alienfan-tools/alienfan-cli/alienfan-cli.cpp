@@ -9,6 +9,8 @@
 
 #pragma comment(lib, "PowrProf.lib")
 
+#undef NOLIGHTS
+
 using namespace std;
 
 struct ARG {
@@ -134,7 +136,7 @@ settcc=<level>\t\t\tSet TCC level\n\
 getxmp\t\t\t\tShow current memory XMP profile level\n\
 setxmp=<level>\t\t\tSet memory XMP profile level\n");
 #ifndef NOLIGHTS
-    printf("setcolor = id, r, g, b\t\tSet light to color\n\
+    printf("setcolor=<id>,r,g,b\t\tSet light to color\n\
 setbrightness=<brightness>\tSet lights brightness\n");
 #endif
     printf("\tPower mode can be in 0..N - according to power states detected\n\
@@ -329,33 +331,33 @@ int main(int argc, char* argv[])
                 wprintf(L"Names:\n%s\n", name);
                 continue;
             }
-            if (command == "probe" && acpi.isAlienware && CheckArgs(1, 2)) { // manual detection dump
-                VARIANT result{ VT_I4 };
-                result.intVal = -1;
-                IWbemClassObject* m_outParameters = NULL;
-                VARIANT parameters = { VT_I4 };
-                parameters.uintVal = AlienFan_SDK::ALIENFAN_INTERFACE{ (byte)args[0].num, 0, 0, 0 }.args;
-                acpi.m_InParamaters->Put((BSTR)L"arg2", NULL, &parameters, 0);
-                if (acpi.m_WbemServices->ExecMethod(acpi.m_instancePath.bstrVal,
-                    (BSTR)L"Set_OCUIBIOSControl", 0, NULL, acpi.m_InParamaters, &m_outParameters, NULL) == S_OK && m_outParameters) {
-                    m_outParameters->Get(L"argr", 0, &result, nullptr, nullptr);
-                    m_outParameters->Release();
-                }
-                printf("Subcommand %d - result %x\n", args[0].num, result.intVal);
-                continue;
-            }
-            if (command == "test") { // Test
-                IWbemClassObject* m_outParameters = NULL;
-                VARIANT result{ VT_I4 };
-                result.intVal = -1;
-                if (acpi.m_WbemServices->ExecMethod(acpi.m_instancePath.bstrVal,
-                    (BSTR)L"Return_OverclockingReport", 0, NULL, NULL, &m_outParameters, NULL) == S_OK && m_outParameters) {
-                    m_outParameters->Get(L"argr", 0, &result, nullptr, nullptr);
-                    m_outParameters->Release();
-                }
-                printf("Subcommand %d - result %x\n", 0, result.intVal);
-                continue;
-            }
+            //if (command == "probe" && acpi.isAlienware && CheckArgs(1, 2)) { // manual detection dump
+            //    VARIANT result{ VT_I4 };
+            //    result.intVal = -1;
+            //    IWbemClassObject* m_outParameters = NULL;
+            //    VARIANT parameters = { VT_I4 };
+            //    parameters.uintVal = AlienFan_SDK::ALIENFAN_INTERFACE{ (byte)args[0].num, 0, 0, 0 }.args;
+            //    acpi.m_InParamaters->Put((BSTR)L"arg2", NULL, &parameters, 0);
+            //    if (acpi.m_WbemServices->ExecMethod(acpi.m_instancePath.bstrVal,
+            //        (BSTR)L"Set_OCUIBIOSControl", 0, NULL, acpi.m_InParamaters, &m_outParameters, NULL) == S_OK && m_outParameters) {
+            //        m_outParameters->Get(L"argr", 0, &result, nullptr, nullptr);
+            //        m_outParameters->Release();
+            //    }
+            //    printf("Subcommand %d - result %x\n", args[0].num, result.intVal);
+            //    continue;
+            //}
+            //if (command == "test") { // Test
+            //    IWbemClassObject* m_outParameters = NULL;
+            //    VARIANT result{ VT_I4 };
+            //    result.intVal = -1;
+            //    if (acpi.m_WbemServices->ExecMethod(acpi.m_instancePath.bstrVal,
+            //        (BSTR)L"Return_OverclockingReport", 0, NULL, NULL, &m_outParameters, NULL) == S_OK && m_outParameters) {
+            //        m_outParameters->Get(L"argr", 0, &result, nullptr, nullptr);
+            //        m_outParameters->Release();
+            //    }
+            //    printf("Subcommand %d - result %x\n", 0, result.intVal);
+            //    continue;
+            //}
             printf("Unknown command - %s, run without parameters for help.\n", command.c_str());
 #else
             //if (command == "getcharge" && acpi.isCharge) {

@@ -62,7 +62,8 @@ namespace AlienFan_SDK {
 		if (sysType >= 0) {
 			IWbemClassObject* m_outParameters = NULL;
 			VARIANT parameters = { VT_I4 };
-			parameters.uintVal = ALIENFAN_INTERFACE{ dev_controls[com], arg1, arg2, 0 }.args;
+			parameters.uintVal = ALIENFAN_INTERFACE{ dev_controls[com], 
+				(sysType == 1 && arg1 == 0xb) ? (byte)0x1 : arg1, arg2, 0 }.args;
 			m_InParamaters->Put(L"arg2", NULL, &parameters, 0);
 			if (SUCCEEDED(m_WbemServices->ExecMethod(m_instancePath.bstrVal,
 				commandList[functionID[sysType][com]], 0, NULL, m_InParamaters, &m_outParameters, NULL)) && m_outParameters) {
@@ -170,43 +171,46 @@ namespace AlienFan_SDK {
 #endif
 							int fIndex = 0, funcID;
 
-							powers.push_back(0); // Manual mode
+							if (sysType) {
+								// Modes 1 and 2 for R6-R7 desktop and A51R2
+								powers.push_back(1);
+								powers.push_back(2);
+							} else
+								powers.push_back(0); // Manual mode
+
 							// Scan for avaliable data
 							while ((funcID = CallWMIMethod(getPowerID, fIndex)) > 0) {
 								byte vkind = funcID & 0xff;
-								if (funcID > 0x100 && funcID < 0x110) {
-									// sensor
+								if (funcID < 0xa0 || funcID == 0x132) {
+									// Fans
+									fans.push_back({ vkind, (byte)CallWMIMethod(getFanSensor, vkind) });
 #ifdef _TRACE_
-									printf("Sensor ID=%x found\n", funcID);
+									printf("Fan ID=%x found\n", funcID);
 #endif
-									sensors.push_back({ { vkind, 1 }, sensors.size() < 3 ? temp_names[sensors.size()] : "Sensor #" + to_string(sensors.size()) });
 								}
 								else {
-									if (funcID > 0x8f) {
-										// power mode
+									if (funcID < 0x100) {
+										// Power
 										powers.push_back(vkind);
 #ifdef _TRACE_
 										printf("Power ID=%x found\n", funcID);
 #endif
 									}
-									else {
-										// fan
-										fans.push_back({ vkind, (byte)CallWMIMethod(getFanSensor, vkind) });
+									else
+									{
+										// sensor
 #ifdef _TRACE_
-										printf("Fan ID=%x found\n", funcID);
+										printf("Sensor ID=%x found\n", funcID);
 #endif
+										sensors.push_back({ { vkind, 1 }, sensors.size() < 3 ? temp_names[sensors.size()] : "Sensor #" + to_string(sensors.size()) });
 									}
 								}
+
 								fIndex++;
 							}
 #ifdef _TRACE_
 							printf("%d fans, %d sensors, %d Power modes found, last reply %x\n", (int)fans.size(), (int)sensors.size(), (int)powers.size(), funcID);
 #endif
-							if (sysType) {
-								// Modes 1 and 2 for R7 desktop
-								powers.push_back(1);
-								powers.push_back(2);
-							}
 
 							// ESIF sensors
 							EnumSensors(m_WbemServices, L"EsifDeviceInformation", L"Temperature", "ESIF", 0);
@@ -332,60 +336,68 @@ namespace AlienFan_SDK {
 		return -1;
 	}
 
-//	Lights::Lights(Control *ac) {
-//		if (ac && ac->isAlienware &&
-//			ac->m_AWCCGetObj->GetMethod(colorList[0], NULL, &m_InParamaters, nullptr) == S_OK && m_InParamaters) {
-//			m_WbemServices = ac->m_WbemServices;
-//			m_instancePath = ac->m_instancePath;
-//#ifdef _TRACE_
-//			VARIANT res{ VT_UNKNOWN };
-//			CIMTYPE restype;
-//			m_InParamaters->Get(L"arg2", 0, &res, &restype, nullptr);
-//			printf("Light parameter type %x(%x)\n", restype, res.vt);
-//#endif
-//			isActivated = true;
-//		}
-//	}
-//
-//	int Lights::CallWMIMethod(byte com, byte* arg1) {
-//		VARIANT result{ VT_I4 };
-//		result.intVal = -1;
-//		if (m_InParamaters) {
-//			IWbemClassObject* m_outParameters = NULL;
-//			VARIANT parameters{ VT_ARRAY | VT_UI1 };
-//			SAFEARRAY* args = SafeArrayCreateVector(VT_UI1, 0, 8);
-//#ifdef _TRACE_
-//			if (!args)
-//				printf("Light array creation failed!\n");
-//#endif
-//			for (long i = 0; i < 8; i++) {
-//				HRESULT res = SafeArrayPutElement(args, &i, &arg1[i]);
-//#ifdef _TRACE_
-//				if (res != S_OK)
-//					printf("Light array element error %x\n", res);
-//#endif
-//			}
-//			parameters.pparray = &args;
-//			m_InParamaters->Put(L"arg2", NULL, &parameters, 0);
-//			if (m_WbemServices->ExecMethod(m_instancePath.bstrVal,
-//				colorList[com], 0, NULL, m_InParamaters, &m_outParameters, NULL) == S_OK && m_outParameters) {
-//				m_outParameters->Get(L"argr", 0, &result, nullptr, nullptr);
-//				m_outParameters->Release();
-//			}
-//			SafeArrayDestroy(args);
-//		}
-//		return result.intVal;
-//	}
-//
-//	bool Lights::SetBrightness(byte brightness) {
-//		byte param[8]{ 0 };
-//		param[4] = brightness;
-//		return CallWMIMethod(1, param) >= 0;
-//	}
-//
-//	bool Lights::SetColor(byte id, byte r, byte g, byte b, bool save) {
-//		byte param[8]{ id, 0, 0, 0, b, g, r, (byte)(save ? 0 : 0xff) };
-//		return CallWMIMethod(0, param) >= 0;
-//	}
+	Lights::Lights(Control *ac) {
+		if (ac && ac->isAlienware &&
+			ac->m_AWCCGetObj->GetMethod(colorList[0], NULL, &m_InParamaters, nullptr) == S_OK && m_InParamaters) {
+			m_WbemServices = ac->m_WbemServices;
+			m_instancePath = ac->m_instancePath;
+#ifdef _TRACE_
+			VARIANT res{ VT_UNKNOWN };
+			CIMTYPE restype;
+			m_InParamaters->Get(L"arg2", 0, &res, &restype, nullptr);
+			printf("Light parameter type %x(%x)\n", restype, res.vt);
+#endif
+			isActivated = true;
+		}
+	}
+
+	int Lights::CallWMIMethod(byte com, byte* arg1) {
+		VARIANT result{ VT_I4 };
+		result.intVal = -1;
+		if (m_InParamaters) {
+			IWbemClassObject* m_outParameters = NULL;
+			SAFEARRAY* psa = SafeArrayCreateVector(VT_UI1, 0, 8);
+			void* pv = nullptr;
+			SafeArrayAccessData(psa, &pv);
+			memcpy(pv, arg1, 8);
+			SafeArrayUnaccessData(psa);
+			VARIANT v;
+			v.vt = VT_ARRAY | VT_UI1;
+			v.parray = psa;
+#ifdef _TRACE_
+			HRESULT hr =
+#endif
+			m_InParamaters->Put(L"arg2", NULL, &v, 0);
+#ifdef _TRACE_
+			printf("Put result = %d\n", hr);
+#endif
+			if (
+#ifdef _TRACE_
+				hr =
+#endif
+				m_WbemServices->ExecMethod(m_instancePath.bstrVal,
+				colorList[com], 0, NULL, m_InParamaters, &m_outParameters, NULL) == S_OK && m_outParameters) {
+				m_outParameters->Get(L"argr", 0, &result, nullptr, nullptr);
+				m_outParameters->Release();
+			}
+#ifdef _TRACE_
+			printf("Exec result = %d\n", hr);
+#endif
+			VariantClear(&v);
+			SafeArrayDestroy(psa);
+		}
+		return result.intVal;
+	}
+
+	bool Lights::SetBrightness(byte brightness) {
+		byte param[8]{ 0 };
+		param[4] = brightness;
+		return CallWMIMethod(1, param) >= 0;
+	}
+
+	bool Lights::SetColor(byte id, byte r, byte g, byte b, bool save) {
+		byte param[8]{ id, 0, 0, 0, b, g, r, (byte)(save ? 0 : 0xff) };
+		return CallWMIMethod(0, param) >= 0;
+	}
 
 }

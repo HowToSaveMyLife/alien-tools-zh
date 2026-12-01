@@ -9,9 +9,6 @@
 
 typedef BOOLEAN (WINAPI *ACPIF)(LPWSTR, LPWSTR);
 
-static char pathSEN[] = "\\_SB.PCI0.LPCB.EC0.SEN",
-			pathECDV[] = "\\_SB.PCI0.LPCB.ECDV.KDRT",
-			pathCHRG[] = "\\_SB.PCI0.LPCB.EC0.EB0S";
 namespace AlienFan_SDK {
 
 	bool Control::OpenDriver() {
@@ -176,23 +173,23 @@ namespace AlienFan_SDK {
 		return -1;
 	}
 
-	int Control::RunGPUCommand(short com, DWORD packed) {
-		if (activated && com && aDev != -1) {
-			PACPI_EVAL_OUTPUT_BUFFER res = NULL;
-			PACPI_EVAL_INPUT_BUFFER_COMPLEX_EX acpiargs;
+	//int Control::RunGPUCommand(short com, DWORD packed) {
+	//	if (activated && com && aDev != -1) {
+	//		PACPI_EVAL_OUTPUT_BUFFER res = NULL;
+	//		PACPI_EVAL_INPUT_BUFFER_COMPLEX_EX acpiargs;
 
-			acpiargs = (PACPI_EVAL_INPUT_BUFFER_COMPLEX_EX) PutIntArg(NULL, 0);
-			acpiargs = (PACPI_EVAL_INPUT_BUFFER_COMPLEX_EX) PutIntArg(acpiargs, 0x100);
-			acpiargs = (PACPI_EVAL_INPUT_BUFFER_COMPLEX_EX) PutIntArg(acpiargs, com);
-			acpiargs = (PACPI_EVAL_INPUT_BUFFER_COMPLEX_EX) PutBuffArg(acpiargs, 4, (UCHAR*)&packed);
-			if (EvalAcpiMethod(acc, devs[aDev].gpuCommand.c_str(), (PVOID *) &res, acpiargs) && res) {
-				int res_int = res->Argument[0].Argument;
-				free(res);
-				return res_int;
-			}
-		}
-		return -1;
-	}
+	//		acpiargs = (PACPI_EVAL_INPUT_BUFFER_COMPLEX_EX) PutIntArg(NULL, 0);
+	//		acpiargs = (PACPI_EVAL_INPUT_BUFFER_COMPLEX_EX) PutIntArg(acpiargs, 0x100);
+	//		acpiargs = (PACPI_EVAL_INPUT_BUFFER_COMPLEX_EX) PutIntArg(acpiargs, com);
+	//		acpiargs = (PACPI_EVAL_INPUT_BUFFER_COMPLEX_EX) PutBuffArg(acpiargs, 4, (UCHAR*)&packed);
+	//		if (EvalAcpiMethod(acc, devs[aDev].gpuCommand.c_str(), (PVOID *) &res, acpiargs) && res) {
+	//			int res_int = res->Argument[0].Argument;
+	//			free(res);
+	//			return res_int;
+	//		}
+	//	}
+	//	return -1;
+	//}
 
 	bool Control::Probe(bool diskSensors) {
 		if (activated) {
@@ -204,7 +201,7 @@ namespace AlienFan_SDK {
 			// Check device type...
 			for (aDev = 0; aDev < NUM_DEVICES; aDev++) {
 				// Probe...
-				if (isAlienware = (RunMainCommand(devs[aDev].probe) > 0)) {
+				if (isAlienware = (RunMainCommand(dev_controls.probe) > 0)) {
 					// Alienware device detected!
 
 					//if (devs[aDev].commandControlled) {
@@ -219,65 +216,43 @@ namespace AlienFan_SDK {
 						isGmode = RunMainCommand(dev_controls.getGMode) >= 0;
 
 						int fIndex = 0, funcID = 0;
-						// Scan for available fans...
-						while ((funcID = RunMainCommand(dev_controls.getPowerID, fIndex)) < 0x100
-							   && funcID > 0 || funcID > 0x130) { // bugfix for 0x132 fan for R7
-							fans.push_back({ (byte)(funcID & 0xff), 0xff });
+						if (!devs[aDev].delta) {
+							powers.push_back(0); // Unlocked power
+						}
+						else {
+							powers.push_back(1);
+							powers.push_back(2);
+						}
+						// Scan for available devices...
+						while ((funcID = RunMainCommand(dev_controls.getPowerID, fIndex)) > 0) {
+							// 3x - fans (or 132), 1xx - temp
+							if (funcID > 0x9f && funcID < 0xb0) {
+								// Power mode
+								powers.push_back(funcID & 0xff);
+							}
+							else
+								if (funcID < 0x9f || funcID == 0x132) {
+									// Fan
+									fans.push_back({ (byte)(funcID & 0xff), (byte)RunMainCommand(dev_controls.getFanType, funcID & 0xff) });
+								}
+								else
+									if (funcID > 0x100) {
+										// Temp sensor
+										if (RunMainCommand(dev_controls.getTemp, (byte)funcID) > 0) {
+											sensors.push_back({ { (byte)funcID, 1 }, sensors.size() < 2 ?
+												temp_names[sensors.size()] :
+												"Sensor #" + to_string(sensors.size())
+												});
+										}
+									}
 							fIndex++;
 						}
 						isSupported = !fans.empty();
 #ifdef _TRACE_
-						printf("%d fans detected, last reply %d\n", fIndex, funcID);
+						printf("%d fans detected\n", (int)fans.size());
+						printf("%d sensors detected\n", (int)sensors.size());
+						printf("%d power modes detected\n", (int)powers.size());
 #endif
-						int firstSenIndex = fIndex;
-						// AWCC temperature sensors.
-						do {
-							string name;
-							int sIndex = fIndex - firstSenIndex;
-							// Check temperature, disable if -1
-							if (RunMainCommand(dev_controls.getTemp, (byte) funcID) > 0) {
-								if (sIndex < 3) {
-									name = temp_names[sIndex];
-								} else
-									name = "Sensor #" + to_string(sIndex);
-								sensors.push_back({ {(byte)funcID, 1}, name});
-							}
-							fIndex++;
-						} while ((funcID = RunMainCommand(dev_controls.getPowerID, fIndex)) > 0x100
-								 && funcID < 0x1A0);
-#ifdef _TRACE_
-						printf("%d sensors detected, last reply %d\n", (int)sensors.size(), funcID);
-#endif
-						powers.push_back(0); // Unlocked power
-						if (!devs[aDev].delta && funcID > 0) {
-							do {
-								// Power modes.
-								powers.push_back(funcID & 0xff);
-								fIndex++;
-							} while ((funcID = RunMainCommand(dev_controls.getPowerID, fIndex)) && funcID > 0);
-#ifdef _TRACE_
-							printf("%d power modes detected, last reply %d\n", (int)powers.size(), funcID);
-#endif
-						}
-						else {
-							// for Aurora R7 and Area 51 - powers is 1..2
-							powers.push_back(1);
-							//powers.push_back(2);
-						}
-					//}
-					//else {
-					//	// for older command-controlled devices
-					//	// EC Temps...
-					//	for (short i = 0; i < dev_c_controls.numtemps; i++) {
-					//		//ALIENFAN_SEN_INFO cur{i, temp_names[i], true};
-					//		sensors.push_back({ {(byte)i, 1}, temp_names[i]});
-					//	}
-					//	// EC fans...
-					//	for (int i = 0; i < dev_c_controls.numfans; i++)
-					//		fans.push_back({ (byte)dev_c_controls.fanID[i], 0xff });
-					//	// Powers...
-					//	powers.push_back(0x8); // System auto
-					//}
 					// Other temperature sensors
 					for (short i = 0; i < 10; i++) {
 						string senPath = pathSEN + to_string(i) + "._STR";
@@ -311,21 +286,11 @@ namespace AlienFan_SDK {
 					}
 
 					// Charge control...
-					if ((isCharge = EvalAcpiMethod(acc, pathCHRG, (PVOID*)&resName, NULL)) && resName) {
-#ifdef _TRACE_
-						printf("Charge control result %d\n", resName->Argument[0].Argument);
-#endif
-					}
-
-					// fan mappings...
-					for (auto fan = fans.begin(); fan != fans.end(); fan++) {
-						ALIENFAN_SEN_INFO sen = { (byte)RunMainCommand(dev_controls.getFanType, fan->id), 1 };
-						for (byte i = 0; i < sensors.size(); i++)
-							if (sensors[i].sid == sen.sid) {
-								fan->type = i;
-								break;
-							}
-					}
+//					if ((isCharge = EvalAcpiMethod(acc, pathCHRG, (PVOID*)&resName, NULL)) && resName) {
+//#ifdef _TRACE_
+//						printf("Charge control result %d\n", resName->Argument[0].Argument);
+//#endif
+//					}
 					return true;
 				}
 			}
@@ -416,21 +381,21 @@ namespace AlienFan_SDK {
 		return SetPower(0);
 	}
 	int Control::SetPower(byte level) {
-		lastMode = level;
-		if (devs[aDev].delta && !level)
-			++level;
+		//lastMode = level;
+		//if (devs[aDev].delta && !level)
+		//	++level;
 		//if (level < powers.size()) {
 			//if (devs[aDev].commandControlled)
-			return RunMainCommand(dev_controls.setPower, level);
+		return RunMainCommand(dev_controls.setPower, level);
 		//else {
 		//	return WriteRamDirect(dev_c_controls.unlock, level);
 		//}
 		//return -1;
 	}
 	int Control::GetPower(bool raw) {
-		if (devs[aDev].delta)
-			return lastMode;
-		int pl = RunMainCommand(dev_controls.getPower);
+		//if (devs[aDev].delta)
+		//	return lastMode;
+		int pl = RunMainCommand(devs[aDev].delta ? dev_controls.getPowerDesktop : dev_controls.getPower);
 		if (raw || pl < 0)
 			return pl;
 		for (int i = 0; pl >= 0 && i < powers.size(); i++)
@@ -438,12 +403,12 @@ namespace AlienFan_SDK {
 				return i;
 		return -1;
 	}
-	int Control::SetGPU(int power) {
-		if (power >= 0 && power < 5 /*&& devs[aDev].commandControlled*/) {
-			return RunGPUCommand(dev_controls.setGPUPower.com, power << 4 | dev_controls.setGPUPower.sub);
-		}
-		return -1;
-	}
+	//int Control::SetGPU(int power) {
+	//	if (power >= 0 && power < 5 /*&& devs[aDev].commandControlled*/) {
+	//		return RunGPUCommand(dev_controls.setGPUPower.com, power << 4 | dev_controls.setGPUPower.sub);
+	//	}
+	//	return -1;
+	//}
 
 	int Control::SetGMode(bool state)
 	{
@@ -476,26 +441,26 @@ namespace AlienFan_SDK {
 		return RunMainCommand(dev_controls.getMaxRPM, fans[fanID].id);
 	}
 
-	int Control::GetCharge() {
-		PACPI_EVAL_OUTPUT_BUFFER res = NULL;
-		int res_int = -1;
-		if (EvalAcpiMethod(acc, pathCHRG, (PVOID*)&res, NULL) && res) {
-			res_int = res->Argument[0].Argument;
-			free(res);
-		}
-		return res_int;
-	}
+	//int Control::GetCharge() {
+	//	PACPI_EVAL_OUTPUT_BUFFER res = NULL;
+	//	int res_int = -1;
+	//	if (EvalAcpiMethod(acc, pathCHRG, (PVOID*)&res, NULL) && res) {
+	//		res_int = res->Argument[0].Argument;
+	//		free(res);
+	//	}
+	//	return res_int;
+	//}
 
-	int Control::SetCharge(byte val) {
-		PACPI_EVAL_OUTPUT_BUFFER res = NULL;
-		PACPI_EVAL_INPUT_BUFFER_COMPLEX_EX acpiargs = (PACPI_EVAL_INPUT_BUFFER_COMPLEX_EX)PutIntArg(NULL, val);
-		if (EvalAcpiMethod(acc, pathCHRG, (PVOID*)&res, acpiargs) && res) {
-			int res_int = res->Argument[0].Argument;
-			free(res);
-			return res_int;
-		}
-		return -1;
-	}
+	//int Control::SetCharge(byte val) {
+	//	PACPI_EVAL_OUTPUT_BUFFER res = NULL;
+	//	PACPI_EVAL_INPUT_BUFFER_COMPLEX_EX acpiargs = (PACPI_EVAL_INPUT_BUFFER_COMPLEX_EX)PutIntArg(NULL, val);
+	//	if (EvalAcpiMethod(acc, pathCHRG, (PVOID*)&res, acpiargs) && res) {
+	//		int res_int = res->Argument[0].Argument;
+	//		free(res);
+	//		return res_int;
+	//	}
+	//	return -1;
+	//}
 
 	//HANDLE Control::GetHandle() {
 	//	return acc;

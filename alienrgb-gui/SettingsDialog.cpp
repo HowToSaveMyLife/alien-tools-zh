@@ -55,6 +55,7 @@ BOOL CALLBACK TabSettingsDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM l
 		CheckDlgButton(hDlg, IDC_HOTKEYS, conf->keyShortcuts);
 		CheckDlgButton(hDlg, IDC_CHECK_NUMLOCK, fan_conf->numlockActive);
 		CheckDlgButton(hDlg, IDC_LIGHTACTION, conf->actionLights);
+		CheckDlgButton(hDlg, IDC_CHECK_FC, fan_conf->forceControl);
 
 		SetDlgItemInt(hDlg, IDC_EDIT_POLLING, fan_conf->pollingRate, false);
 		SetDlgItemInt(hDlg, IDC_EDIT_ACTION, conf->actionTimeout, false);
@@ -195,6 +196,11 @@ BOOL CALLBACK TabSettingsDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM l
 			fan_conf->ocEnable = state;
 			if (mon)
 				mon->SetOC();
+			break;
+		case IDC_CHECK_FC:
+			fan_conf->forceControl = state;
+			if (mon)
+				mon->SetCurrentMode();
 			break;
 		case IDC_CHECK_LIGHTNAMES:
 			conf->showGridNames = state;

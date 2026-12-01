@@ -16,7 +16,7 @@ namespace AlienFan_SDK {
 
 	const byte functionID[2][19] = {
 		{ 0,0,0,0,0,0,1,1,2,2,0,3,0,6,6,6,6,7,7 },
-		{ 5,5,5,5,5,5,6,6,2,2,5,4,5,6,6,6,6,7,7 }
+		{ 4,4,4,4,4,4,5,5,2,2,4,3,4,6,6,6,6,7,7 }
 		//{ 0,0,0,0,0,0,1,1,2,2,3,4,0,7,7,7,7,8,8 },
 		//{ 5,5,5,5,5,5,6,6,2,2,3,4,5,7,7,7,7,8,8 }
 	};
@@ -25,9 +25,9 @@ namespace AlienFan_SDK {
 		3, // PowerID
 		5, // RPM
 		6, // Percent
-		0xc, // Get Boost
+		0xc, // Get Boost - not present in Desktop
 		4, // Temp
-		0xb, // Get Power
+		0xb, // Get Power - 0x10/0x1 for Desktop!
 		2, // Set boost
 		1, // Set Power
 		2, // Get G-Mode

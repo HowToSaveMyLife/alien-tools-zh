@@ -215,6 +215,7 @@ LRESULT CALLBACK FanDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam
         CheckMenuItem(GetMenu(hDlg), IDM_SETTINGS_RESTOREPOWERMODE, fan_conf->keepSystem ? MF_CHECKED : MF_UNCHECKED);
         CheckMenuItem(GetMenu(hDlg), IDM_SETTINGS_ENABLEOC, fan_conf->ocEnable ? MF_CHECKED : MF_UNCHECKED);
         CheckMenuItem(GetMenu(hDlg), IDM_SETTINGS_DISKSENSORS, fan_conf->diskSensors ? MF_CHECKED : MF_UNCHECKED);
+        CheckMenuItem(GetMenu(hDlg), IDM_SETTINGS_FC, fan_conf->forceControl ? MF_CHECKED : MF_UNCHECKED);
         SetDlgItemInt(hDlg, IDC_EDIT_POLLING, fan_conf->pollingRate, false);
 
         // Set SystemID
@@ -324,6 +325,10 @@ LRESULT CALLBACK FanDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam
             mon = new MonHelper();
             ReloadTempView(tempList);
             SetTimer(hDlg, 0, fan_conf->pollingRate, NULL);
+            break;
+        case IDM_SETTINGS_FC:
+            ToggleValue(fan_conf->diskSensors, wmId);
+            mon->SetCurrentMode();
             break;
         case IDC_FAN_RESET:
         {

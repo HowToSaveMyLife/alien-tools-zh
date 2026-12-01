@@ -68,7 +68,7 @@ public:
 	DWORD ocEnable;
 	DWORD diskSensors;
 	DWORD numlockActive;
-	//DWORD instantUpdate;
+	DWORD forceControl;
 	bool acPower = true;
 
 	fan_profile prof;
@@ -92,6 +92,7 @@ public:
 	sen_block* GetSenBlock();
 	void UpdateBoost(byte fanID, byte boost, WORD rpm);
 	int GetFanScale(byte fanID);
+	int GetRawBoost(int boost, byte fanID);
 	void Load();
 	void Save();
 };

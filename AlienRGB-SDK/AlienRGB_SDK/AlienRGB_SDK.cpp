@@ -274,10 +274,10 @@ namespace AlienRGB_SDK {
 
 #ifndef NOACPILIGHTS
 	bool Functions::AlienFXInitialize(AlienFan_SDK::Control* acc) {
-		version = API_UNKNOWN;
 		if (acc) {
 			vid = 0x187c;
 			pid = 0xffff;
+			version = API_UNKNOWN;
 			ACPIdevice = new AlienFan_SDK::Lights(acc);
 			if (((AlienFan_SDK::Lights*)ACPIdevice)->isActivated) {
 				version = API_ACPI;

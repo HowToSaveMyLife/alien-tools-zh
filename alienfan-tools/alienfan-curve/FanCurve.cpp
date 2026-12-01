@@ -113,7 +113,7 @@ void DrawFan()
                     Fan2Screen(fanType == 255 ? 50 : mon->senValues[fanType | 0x100], mon->GetFanPercent(i)), 4);
             }
             SetWindowText(tipWindow, ("Fan curve (scale " + to_string(fan_conf->GetFanScale(fan_conf->lastSelectedFan))
-                + ", boost " + /*to_string(mon->boostRaw[fan_conf->lastSelectedFan]) + " (" + */to_string(mon->acpi->GetFanBoost(fan_conf->lastSelectedFan))/* + ")"*/ + ", " +
+                + ", boost " + to_string(mon->GetFanBoost(fan_conf->lastSelectedFan)) + ", " +
                 to_string(mon->GetFanPercent(fan_conf->lastSelectedFan)) + "%)").c_str());
 
         }

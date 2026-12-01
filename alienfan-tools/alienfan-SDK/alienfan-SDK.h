@@ -33,10 +33,10 @@ namespace AlienFan_SDK {
 
 	struct ALIENFAN_DEVICE {
 		string mainCommand;
-		string gpuCommand;
+		//string gpuCommand;
 		//bool commandControlled;
 		short delta;
-		ALIENFAN_COMMAND probe;
+		//ALIENFAN_COMMAND probe;
 	};
 
 	struct ALIENFAN_CONTROL {
@@ -54,17 +54,19 @@ namespace AlienFan_SDK {
 		ALIENFAN_COMMAND getSystemID;
 		ALIENFAN_COMMAND getFanType;
 		ALIENFAN_COMMAND getMaxRPM;
+		ALIENFAN_COMMAND probe;
+		ALIENFAN_COMMAND getPowerDesktop;
 	};
 
-	struct ALIENFAN_COMMAND_CONTROL {
-		short unlock;
-		string readCom;
-		string writeCom;
-		byte numtemps;
-		byte numfans;
-		vector<string> getTemp;
-		vector<short> fanID;
-	};
+	//struct ALIENFAN_COMMAND_CONTROL {
+	//	short unlock;
+	//	string readCom;
+	//	string writeCom;
+	//	byte numtemps;
+	//	byte numfans;
+	//	vector<string> getTemp;
+	//	vector<short> fanID;
+	//};
 
 	class Control {
 	private:
@@ -128,7 +130,7 @@ namespace AlienFan_SDK {
 
 		// Set system GPU limit level (0 - no limit, 3 - min. limit)
 		// Result: success or error
-		int SetGPU(int power);
+		//int SetGPU(int power);
 
 		// Toggle G-mode on some systems
 		int SetGMode(bool state);
@@ -139,9 +141,9 @@ namespace AlienFan_SDK {
 		// Max. RPM for fan
 		int GetMaxRPM(int fanID);
 
-		int GetCharge();
+		//int GetCharge();
 
-		int SetCharge(byte val);
+		//int SetCharge(byte val);
 
 		// Fake OC
 		int GetTCC() { return -1; };
@@ -159,7 +161,7 @@ namespace AlienFan_SDK {
 
 		// Call ACPI GPU control method with given parameters - see ALIENFAN_DEVICE for details
 		// Result: reply from the driver or error
-		int RunGPUCommand(short com, DWORD packed);
+		//int RunGPUCommand(short com, DWORD packed);
 
 		// Arrays of sensors, fans, max. boosts and power values detected at Probe()
 		vector<ALIENFAN_SEN_INFO> sensors;

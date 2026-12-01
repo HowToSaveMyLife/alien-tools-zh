@@ -11,14 +11,16 @@ namespace AlienFan_SDK {
 			0x14, 0xc, // Boost
 			0x15,   2, // Set boost
 			0x14,   4, // Temp
-			0x14, 0xb, // Get Power
+			0x14, 0xb, // Get Power // 0x14, 1 for R7
 			0x15,   1, // Set Power
 			0x13,   4, // GPU power
 			0x25,	2, // Get G-Mode
 			0x25,	1, // Toggle G-Mode
-			0x1a,	2, // Get system ID
+			0x14,	2, // Get system ID
 			0x13,	2, // Get fan sensor ID
-			0x14,	9  // Get Max. RPM
+			0x14,	9, // Get Max. RPM
+			0x14,   2, // Probe (RAM speed in fact)
+			0x14,   1  // Power mode for older desktops
 		};
 
 	static const char* temp_names[3]{
@@ -51,38 +53,38 @@ namespace AlienFan_SDK {
 	static const ALIENFAN_DEVICE devs[NUM_DEVICES]{
 		{ // Alienware m15/m17
 			"\\_SB.AMW1.WMAX", // main command
-			"\\_SB.PCI0.PEG0.PEGP.GPS", // GPU command
+			//"\\_SB.PCI0.PEG0.PEGP.GPS", // GPU command
 			//true, // command controlled
 			0, // controlID
-			0x14,   2, // Probe command
+			//0x14,   2, // Probe command
 		},
 		{ // Dell G15
 			"\\_SB.AMW3.WMAX", // main command
-			"\\_SB.PCI0.GPP0.PEGP.GPS", // GPU command
+			//"\\_SB.PCI0.GPP0.PEGP.GPS", // GPU command
 			//true, // command controlled
 			0, // controlID
-			0x14,   2, // Probe command
+			//0x14,   2, // Probe command
 		},
 		{ // Dell G5 SE and Alienware m15R6
 			"\\_SB.AMWW.WMAX", // main command
-			"\\_SB.PC00.PEG1.PEGP.GPS", // GPU command
+			//"\\_SB.PC00.PEG1.PEGP.GPS", // GPU command
 			//true, // command controlled
 			0, // controlID
-			0x14,   2, // Probe command
+			//0x14,   2, // Probe command
 		},
 		{ // Aurora R7
 			"\\_SB.AMW1.WMAX", // main command
-			"\\_SB.PCI0.PEG0.PEGP.GPS", // GPU command
+			//"\\_SB.PCI0.PEG0.PEGP.GPS", // GPU command
 			//true, // command controlled
 			4, // controlID
-			0x14,   2, // Probe command
+			//0x14,   2, // Probe command
 		},
 		{ // Area 51R4
 			"\\_SB.WMI2.WMAX", // main command
-			"\\_SB.PCI0.PEG0.PEGP.GPS", // GPU command
+			//"\\_SB.PCI0.PEG0.PEGP.GPS", // GPU command
 			//true, // command controlled
 			4, // controlID
-			0x14,   2, // Probe command
+			//0x14,   2, // Probe command
 		}//,
 		//{ // Alienware 13R2, 15R2
 		//	"\\_SB.AMW0.WMBC", // main command
@@ -92,4 +94,8 @@ namespace AlienFan_SDK {
 		//	0x14,   5, // Probe command
 		//}
 	};
+
+	static char pathSEN[] = "\\_SB.PCI0.LPCB.EC0.SEN",
+		pathECDV[] = "\\_SB.PCI0.LPCB.ECDV.KDRT";// ,
+	//pathCHRG[] = "\\_SB.PCI0.LPCB.EC0.EB0S";
 }

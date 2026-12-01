@@ -53,7 +53,7 @@ void ConfigFan::Load() {
 	GetReg("DiskSensors", &diskSensors, 1);
 	GetReg("NumLockActive", &numlockActive, 1);
 	GetReg("CPUModes", &prof.cpuModes);
-	//GetReg("InstantUpdate", &instantUpdate);
+	GetReg("ForceControl", &forceControl);
 
 	// Now load sensor mappings...
 	char name[256];
@@ -111,7 +111,7 @@ void ConfigFan::Save() {
 	SetReg("DiskSensors", diskSensors);
 	SetReg("NumLockActive", numlockActive);
 	SetReg("CPUModes", prof.cpuModes);
-	//SetReg("InstantUpdate", instantUpdate);
+	SetReg("ForceControl", forceControl);
 
 	// clean old data
 	RegDeleteTree(keyMain, "Sensors");
@@ -159,6 +159,10 @@ void ConfigFan::UpdateBoost(byte fanID, byte boost, WORD rpm) {
 
 int ConfigFan::GetFanScale(byte fanID) {
 	return max(boosts[fanID].maxBoost, 100);
+}
+
+int ConfigFan::GetRawBoost(int boost, byte fanID) {
+	return (int)round((GetFanScale(fanID) * boost) / 100.0);
 }
 
 string ConfigFan::GetSensorName(AlienFan_SDK::ALIENFAN_SEN_INFO* acpi) {
