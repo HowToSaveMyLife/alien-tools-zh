@@ -29,6 +29,7 @@ CustomMutex modifyQuery;
 
 const BYTE actionCodes[]{ AlienRGB_SDK::AlienFX_A_Color, AlienRGB_SDK::AlienFX_A_Morph, AlienRGB_SDK::AlienFX_A_Pulse, AlienRGB_SDK::AlienFX_A_Color };
 AlienRGB_SDK::Mappings* afx_dev = NULL;
+AlienFan_SDK::Control* afx_fans = NULL;
 BYTE gtempo = 5;
 AlienRGB_SDK::Afx_group groups[4];
 
@@ -161,7 +162,14 @@ FN_DECLSPEC LFX_RESULT STDCALL LFX_Initialize() {
 		afx_dev = new AlienRGB_SDK::Mappings();
 		afx_dev->LoadMappings();
 	}
-	afx_dev->AlienFXEnumDevices();
+	if (!afx_fans) {
+		afx_fans = new AlienFan_SDK::Control();
+		if (!afx_fans->Probe(false)) {
+			delete afx_fans;
+			afx_fans = NULL;
+		}
+	}
+	afx_dev->AlienFXEnumDevices(afx_fans);
 	for (auto j = afx_dev->fxdevs.begin(); j != afx_dev->fxdevs.end();) {
 		if (j->present) {
 			afx_dev->SetDeviceBrightness(&(*j), 255, false);
