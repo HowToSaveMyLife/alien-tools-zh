@@ -1,4 +1,4 @@
-#include "ConfigHandler.h"
+﻿#include "ConfigHandler.h"
 #include "ConfigFan.h"
 #include "RegHelperLib.h"
 #include "Common.h"
@@ -43,7 +43,7 @@ ConfigHandler::~ConfigHandler() {
 profile* ConfigHandler::FindCreateProfile(unsigned id) {
 	profile* prof = FindProfile(id);
 	if (!prof) {
-		prof = new profile{ id, "New Profile"};
+		prof = new profile{ id, "新配置"};
 		profiles.push_back(prof);
 	}
 	return prof;

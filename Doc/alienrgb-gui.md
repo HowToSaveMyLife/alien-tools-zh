@@ -1,415 +1,219 @@
-# AlienRGB Control application
+# AlienRGB Control 使用指南
 
-`AlienRGB-GUI` is AWCC in 500kb. Not 1500Mb!  
+AlienRGB Control 是约 500 KB 的轻量级 AWCC 替代工具。它支持灯光、风扇和电源模式控制，以及按应用、供电来源或按键切换配置。灯光可以播放一系列效果，也可以随系统状态、屏幕颜色、音频或键盘输入变化。应用采用简洁界面，无需额外的常驻服务或驱动。降压、音频设置和宏按键管理不在功能范围内。
 
-What it **cannot** do in compare to AWCC?
-- No downvolt. Anyway, ThrottleStop or XTU do the job better.
-- No audio control. Being honest, never use it into AWCC.
-- No macro key control. The same reason.
-- No huge picture or animations, interface is as minimalistic as possible.
-- No services and drivers which send you usage data in Dell, consume RAM and slow down system.
+首次使用请阅读[入门指南](https://github.com/T-Troll/alien-tools/wiki/How-to-start-(Beginner's-guide))。
 
-But what it can do, instead?
-- Control **CENSORED BY TRADEMARK OWNER** lights. Any way you can imagine:
-  - Set the chain of effects to every light, or
-  - Set the light to react any system event - CPU load, temperature, HDD access - name it.
-  - Group the lights any way you wish and control group not as one light only, but as a gauge of LEDs.
-  - Make lights react on screen colors (Ambient lights).
-  - Make lights react on sound around (Haptics).
-  - Grid light effects - make group of lights react for keyboard, event or just random using light position.
-- Control system fans. Instead of AWCC, fan control is dynamic, so you can boost them any way you want. Or reset boost.
-- Control system settings like boost, power mode (thermal profile).
-- Can have a profile for any application you run, power source and even key pressed.
+## 主界面
 
-Please read [How to start](https://github.com/T-Troll/alien-tools/wiki/How-to-start-(Beginner's-guide)) for more details about initial setup.
+左上方的「当前配置」下拉框用于查看和切换配置。修改会应用到当前配置。右上方的「软件效果」复选框控制当前配置是否启用软件效果，具体效果取决于各灯光区域的设置。由于硬件限制，启用软件效果可能会停止单灯硬件效果。
 
-## Main screen
+「刷新」按当前配置重新设置所有灯光，「保存」写入配置，「最小化」将窗口收进系统托盘。右键单击托盘图标可快速切换常用功能。主窗口分为「灯光」「风扇与电源」「配置」「设置」四个选项卡。
 
-Top-left is profile selection drop down. It present currently active profile and you can change it to other any time. All changes made will be applied to it.
+## 灯光
 
-Top-right check box enables or disables software effects for active profile.  
-Effects in action will be defined by zones setting.  
-Enabling effects can stop hardware per-light effects - it's a hardware limitation.
+灯光网格反映设备上灯光的位置，并根据当前设置预览颜色。用「区域」将多盏灯组合起来控制。按「+」新增区域或选用其他配置中的区域，按「−」移除所选区域。单击或拖选网格可增减区域内的灯光。「X」移除当前区域内来自该网格的灯光，「从列表选择」可从全局灯光列表添加灯光。
 
-"Refresh" button update all lights colors according to current profile settings (color sets, effects, etc).  
-"Save" button saves configuration, "Minimize" button hides application into tray.
+「仪表」设置区域的填充方式。
 
-Tray menu (right-click on tray icon) available for fast switch functions, application will hide into tray completely then minimized.  
+- 关闭：区域内所有灯光使用相同颜色。
+- 水平：从左向右填充。
+- 垂直：从上向下填充。
+- 对角线（左）：从左上向右下填充。
+- 对角线（右）：从右上向左下填充。
+- 径向：沿椭圆从中心向边缘填充。
 
-The rest of the window is control function tabs. There are 4 main control blocks available:
+「反向」可反转填充方向。「渐变」可让双色区域以渐变填充，启用效果时也可用渐变颜色取代峰值指示。
 
-## Lights tab
+### 颜色
 
-All lights functions of you system controlled from here. It have 5 sub-tabs, but 2 blocks are common for most of it:
-- Lights grid (down-right block). It present how lights located at you gear surface, as well as show light color prediction according to current light settings and effect mode.
-- "Zones" block. It used for group lights to light zone for control it as one light. Press "+" button to add new zone (or select one from other profiles), "-" to remove selected zone, select (left-click or click-and-drag) cells into grid to add/remove assigned lights into zone. Pressing "X" button near grid remove all grid lights from current zone. Press "Select from list" button to add lights to zone not from grid, but from global lights list.
-- "Gauge" block. It defines how zone will act inside it:
-  - Off - All zone lights will have the same color.
-  - Horizontal - fill zone from left to right.
-  - Vertical - fill zone from top to bottom.
-  - Diagonal (left) - fill zone from top-left point to bottom-right.
-  - Diagonal (right) - fill zone from top-right point to bottom-left.
-  - Radial - fill zone by ellipse from center to borders.
+![颜色选项卡](img/gui-colors-6.png)
 
-  "Reverse" check box invert filling direction for the zone.  
-  "Gradient" check box alter zone filling style. In case zone have 2 colors, it will filled as gradient then enabled. For any effect, it will filled by gradient color instead of peak indicator.
+为灯光设置颜色和硬件效果。退出应用后，这些设置仍可保留。每个区域最多可设置 9 个硬件动作。部分效果需要多个动作，例如渐变需要 2 个，光谱需要 7 个。硬件电源按钮必须设置两个动作，分别对应交流供电和电池供电。
 
+在「动作」列表中添加、删除或选择动作，并设置颜色、模式、速度和长度。速度决定颜色变化快慢，长度决定动作持续时间。
 
-Rest of the screen is control block, it depends of function selected by tab:
+- 颜色：保持指定的纯色。
+- 脉冲：在指定颜色和后续颜色之间切换。
+- 渐变：从上一种颜色过渡到当前颜色。
+- 呼吸：从黑色过渡到当前颜色（APIv4）。
+- 光谱：类似渐变，最多可指定 9 种颜色（APIv4）。
+- 彩虹：类似颜色模式，最多可使用 9 种颜色（APIv4）。
 
-### Colors tab
+勾选「强调色」可让区域颜色或效果阶段采用 Windows 系统强调色。跟随系统变化可能有延迟，有时需要重启应用。混用多种模式可能产生意外效果，某些灯光不支持光谱和彩虹时可能会表现为渐变。
 
-!["Colors" tab](https://github.com/T-Troll/alien-tools/blob/master/Doc/img/gui-colors-6.png?raw=true)
+### 事件监控
 
-`"Colors"` tab is set color and hardware effects for light. This setting will remain even if you exit application.
+![事件监控选项卡](img/gui-monitoring-6.png)
 
-Each light zone (except Power Button) can have up to 9 different hardware effects ("Actions") assigned to it, but some modes require more, then one action (f.e. Morph – 2, Spectrum – 7) to work correctly.  
-Hardware button can only have exactly 2 actions (for AC and for battery).
+根据负载、温度和供电等系统状态改变区域颜色。每个区域可配置一串效果。每项使用上一项算出的颜色作为输入，最终结果应用到区域。勾选「使用默认颜色」时，初始颜色取自「颜色」页，否则取第一项效果的「起始」颜色。按「+」「−」增删效果，箭头按钮调整顺序。
 
-Use "Actions" list to add/remove/select action. For each action, you can define its color, effect mode, speed (how fast to change the colour), and length (how long it plays).  
-Available effect modes are:
-- Color - Stay at solid color defined.
-- Pulse - Switch between defined color and next color(s).
-- Morph - Morph light from previous color to current one.
-- Breath - Morph light from black to current color. (For devices with APIv4)
-- Spectrum - Like a morph, but up to 9 colors can be defined. (For devices with APIv4)
-- Rainbow - Like a Colour, but can use up to 9 colors. (For devices with APIv4)
+「性能」模式随所选指标连续变化。
 
-"Accent color" checkbox will set zone color/effect phase to the same value as current system Accent color. It will try to follow it if changed, but after some delay (you may need to restart tool).
+- CPU、内存和 GPU：分别显示 CPU 负载、内存使用比例和 GPU 使用率。多 GPU 系统取最高 GPU 使用率。
+- 存储：根据磁盘空闲程度在空闲与满载颜色之间过渡。
+- 网络：以检测到的最大流量为基准，汇总各网卡的当前流量。
+- 温度：取已检测温度传感器中的最高值，单位为摄氏度。
+- 电池：满电使用起始色，耗尽时使用结束色。
+- 风扇 RPM：取各风扇相对于各自最大转速的最高百分比，需要启用风扇控制。
+- 功耗：反映当前系统功耗，需要可用的 BIOS 传感器。
+- 电源模式：需要启用风扇控制。起始色对应手动模式，结束色对应 G-mode 或列表中最高的可用模式。
 
-Please keep in mind, mixing different event modes for one light can provide unexpected results, as well as last 2 modes can be unsupported for some lights (will do morph). But you can experiment.
+「触发阈值」可设置效果开始变化的界限，例如只让温度高于室温时变色。启用仪表的区域可用灯光显示峰值，低于当前值的灯使用结束色，高于当前值的灯使用起始色，对应当前值的灯使用混合色。
 
-### Events Monitoring tab
+「指示灯」模式在事件发生时切换起始色和结束色。
 
-!["Events Monitoring" tab](https://github.com/T-Troll/alien-tools/blob/master/Doc/img/gui-monitoring-6.png?raw=true)
+- 存储和网络活动：磁盘或任意网卡有活动时切换。
+- 系统过热、内存不足和电量过低：按相应的触发阈值切换。
+- 所选语言：第一种输入语言使用起始色，其余使用结束色。
+- BIOS 电源模式：启用风扇控制后，可用阈值滑块设置切换条件。
+- 供电来源：模拟软件电源指示灯，交流和电池各用一种颜色，充电或电量过低时可闪烁。
 
-This tab designed to control "System Monitoring" software effect - it change zone colors based on system states and events - like power source changes, system load, temperatures.  
+勾选「闪烁」后，触发时两种颜色约每秒交替两次。
 
-For each zone, you can assign the chain of effects applied to it.  
-For each effect in chain, color from previous effect used as a source value, then re-calculated using effect settings. Resulted color after all chain calculated applied to the zone lights.  
-In case "Use default color" check box enabled, first color for chain will be taken from "Color" tab, otherwise it will be taken from the "From" value of the first effect in chain.
+### 环境光
 
-You can use "+" and "-" buttons to add/remove effect into the chain, and arrow buttons to move currently selected effect earlier or later.
+![环境光选项卡](img/gui-ambient-6.png)
 
-For each effect, 2 different monitoring types available:
+区域颜色随屏幕内容变化。启用仪表的区域按屏幕颜色与黑色之间的差异显示。可选择主显示器或其他显示器，并调节灯光亮度。「重置」会重新开始屏幕捕获，例如在退出 DirectX 12 游戏后使用。
 
-"Performance"  
-Effect will reflect selected performance indicator, available indicator sources are:
-- CPU load - CPU load color mix from 0% ("Idle") to 100% ("Full load")
-- RAM load - Reflect used RAM percentage
-- GPU load - Current GPU utilization percentage (top one across all GPUs if more, then one present GPUs into the system).
-- Storage load - It's not exactly a load, but IDLE time. If you HDD/SSD not load - it's "idle", 100% busy - full load, and mix between.
-- Network load - Current network traffic value against maximal value detected (across all network adapters into the system).
-- Max. temperature - Maximal temperature in Celsius degree across all temperature sensors detected into the system.
-- Battery level - Battery charge level in percent - "From" color for full battery, "To" color for completely drained.
-- Max. Fan RPM - Highest fan RPM (in percent of maximum) across all system fans. This indicator will only works if "Fan control" is enabled in "Settings".
-- Power consumption - Current system power drain level. This indicator will only works if "BIOS sensors" enabled at "Settings".
-- Power Mode - if fan control enabled, it will reflect current active Power Mode (thermal profile). First color is always manual mode, second is G-mode if present, or higher mode in list if not present.
+计算可取所选区域全部像素的平均颜色，也可取占比最高的颜色。平均法在颜色差异大时可能偏离目标颜色，主色法在没有明显主色时也可能失准。单击「屏幕区域」网格可启用或取消对应区域。效果运行时，网格按钮显示捕获到的颜色。用网格下方和右侧的滑块调整分区密度，默认为 4×3。
 
-You can use "Trigger level" slider to define value of no reaction - for example, for temperature it's nice to set it to the room temperature - only heat above it will change color.  
-For gauge-enabled zones, performance effect acts as a peak indicator - lights below current value marked as "To" color, lights above as "From", active lights (fits value) use mixed color in between.
+### 触控反馈
 
-"Indicator"  
-Effect color switches between "From" and "To" values in case system event occurs:
-- Storage activity - Switch zone color every disk activity event (Storage IDLE above zero).
-- Network activity - Switch zone color if any network traffic detected (across all adapters).
-- System overheat - Switch zone color if system temperature above "Trigger level" value.
-- Out of memory - Switch zone color if memory usage above "Trigger level" value.
-- Low battery - Switch light if battery charged below "Trigger level" value.
-- Language indicator - Light will have "From" color if first input language selected, and "To" color if any other selected.
-- Power Mode - if fan control enabled, it will reflect current active Power Mode (thermal profile). Switch level defined by "Trigger level" slider.
-- Power status - Software power button. First color for AC, second for DC, it can blink then charging or if battery level low.
+![触控反馈选项卡](img/gui-haptics-6.png)
 
-"Blink" check box switch triggered value to blink between from-to colors about 2 times per second.
+灯光可随声音变化。「音频来源」中的「输出」捕获系统播放的声音，「输入」使用线路输入或麦克风。启用效果后，「频率/等级」图会显示分成 20 组的音频频谱。
 
-### Ambient tab
+一个区域可使用多个反应组。每组有低、高两个音量阈值。音量低于下限时使用低电平色，超过上限时使用高电平色，介于两者之间时混合颜色。所有反应组的颜色再合成为区域颜色。勾选「随机」后，音量达到峰值时会随机选取高电平颜色。
 
-!["Ambient" tab](https://github.com/T-Troll/alien-tools/blob/master/Doc/img/gui-ambient-6.png?raw=true)
+按「+」新增反应组，按「−」删除，按「X」重置阈值、颜色和频段。单击频段可加入或移出该组，拖动阈值线可调整音量阈值，单击颜色按钮可更换颜色。
 
-`Ambient` tab setting up "Ambient" (Ambient lights) software effect - zone colors will follow colors at you screen.  
-For gauge zones, zone will follow the difference between screen color and black.
+### 网格效果
 
-You can select which display (primary or all secondary) to follow, as well as define dimming to make light brightness be balanced with screen brightness.  
-"Reset" button restart color capturing from screen, it's useful in some situations like DirectX 12 game quit.
+![网格效果选项卡](img/gui-grideffect.png)
 
-"Calculation" block defines ambient color calculation algorithm:
-- Medium - color will be calculated as an average value between all block colors. Can be not so precise if many different colors into block.
-- Prevailing - detection of the color most present into the block. Precise and fast, but can provide incorrect result if no prevailing color.
+网格效果会按灯光在网格上的位置，从起点沿指定方向改变颜色，直到满足停止条件。
 
-"Screen zones" grid define which screen area current zone will follow. Click on corresponding are to add/remove it to zone reactions.
-In case of "Ambient" effect active, button colors will filled from the screen one.
-Sliders below and right to screen area grid used to change grid density, providing more or less areas screen will be divided. Default is 4x3.  
+- 关闭：禁用网格效果。
+- 持续：从区域起点持续运行，直到更改触发或效果模式。
+- 键盘：从与所按键关联的灯光位置播放一次。先在「设备与网格」用「按键」分配键码。
+- 事件：监控事件触发时启动，持续到事件结束。
+- 环境光：区域跟随屏幕颜色，其余网格设置不生效。建议只在一个区域使用。
 
-### Haptics tab
+「全局速度」控制每个阶段的时长，默认为 100 毫秒，即每秒变化 10 次。阶段越短，CPU 开销越高。「速度」范围为 −80 到 +80，负值降低更新频率，正值增加每阶段的推进量。「宽度/长度」控制波宽、渐变长度或星点数量。
 
-!["Haptics" tab](https://github.com/T-Troll/alien-tools/blob/master/Doc/img/gui-haptics-6.png?raw=true)
+- 跑马灯：移动的单色带，大小由宽度决定。
+- 波浪：色带边缘淡入背景，大小为宽度的两倍。
+- 渐变：从起点到当前位置在活动色和背景色之间渐变。
+- 填充：从起点到当前位置填满活动色。
+- 星空：区域内的灯光随机亮灭。
+- 淡出：移动区域在活动色和背景色之间淡变，范围由宽度决定。
 
-This effect control zone lights color depends of the sound played (haptic effect).
+「随机位置」在每轮开始时重选起点。「圆形」使效果到达区域边界后反向返回起点。颜色列表第一项是默认背景，后续项为各阶段的目标颜色，可用「+」「−」编辑。「逐相位」在每个阶段换色，否则每轮换色。「保持背景」始终使用第一种颜色，否则使用上一种颜色作背景。「随机」在每轮开始时随机化颜色。
 
-Use "Audio source" block to select between audio inputs ("Output" is for all sound from the system, "Input" is for incoming sounds - Line In or Microphone).
+仪表启用渐变时，变化区域之外会从边缘背景色过渡到活动色。仪表关闭时，整个区域随阶段在活动色和背景色之间过渡，宽度决定过渡级数。启用仪表时，效果方向和填充样式由仪表设置决定。
 
-In case "Haptics" effect active, "Frequency/level" window reflect current sound spectrum divided by 20 frequency groups.  
+### 设备与网格
 
-One or more Reactions Groups can be assigned to zone - each group define reaction for frequencies. It have two levels - high and low (red and green lines), final color for zone defined as "low-level" one if sound level below low, mix of the "low-level" and "high-level" if sound level between them and "high-level" if it's above high. Final zone color will be set as a mix of all group colors.  
-"Random" check box will randomly select new "High level" color value each time sound level reach it's peak.  
-Press "+" button to add Reaction group, "-" button to remove it, "X" button to reset it levels, colors and frequencies.
+![设备与网格选项卡](img/gui-devices-6.png)
 
-Click at desired frequency at "Frequency/level" window to add/remove it into group, click-and-drag the level mark to set it other value.  
-Click color buttons for change group hi/low level colors.
+在此分配设备灯光并将其放入网格。用网格边缘的控件调整尺寸，双击网格名称可重命名，使用「+」「−」选项卡增删网格。
 
-### Grid Effect tab
+在左上方选设备，双击可改名。选中后会显示设备 ID、灯光数量和 API 版本。设备未连接时显示「未激活」。「清除设备」会删除该设备所有已分配的灯光，设备未激活时还会移除设备记录。「平衡与亮度」可校正白平衡及调整整体亮度，白平衡需要启用 Gamma 校正。
 
-!["Grid effect" tab](https://github.com/T-Troll/alien-tools/blob/master/Doc/img/gui-grideffect.png?raw=true)
+「检测设备」在内置数据库中查找匹配设备。「保存设置」「加载设置」以 CSV 文件备份、分享或导入设备、网格和灯光设置。
 
-Grid effects is a group of software light effects, operating not with lights only, but also using it position on grid. It's like "Global effect" on some RGB keyboards, but have flexible controls and can have multiply trigger sources.
+右侧列出当前设备的灯光，可直接编辑名称。「按键」可通过按下键盘按键分配名称和键码，支持逐键 RGB 的设备也可自动分配。四个导航按钮可跳到第一个、上一个、下一个或最后一个灯光，快捷键分别是 Shift+Home、Shift+←、Shift+→ 和 Shift+End。
 
-Each effect have trigger to initiate, position to start, type, and phase.  
-Then effect triggered, it's starting to change light colors from the trigger point according to direction, until it meet it's stop condition.
+「选中灯光」旁显示硬件灯光 ID。「删除灯光」会清除名称和信息，并从所有区域取消分配。「电源」标记硬件电源按钮，「指示灯」标记 Caps Lock、Wi-Fi、硬盘活动等状态灯。这两类灯可设置为在其他灯关灯或调暗时保持点亮。「高亮颜色」同时用于选中灯光的网格预览和物理灯，「键码」显示其关联按键或「关闭」。
 
-First, you should define trigger - the event which launch effect for selected zone. Currently, available triggers are:
-- Off - grid effect disabled (default)
-- Continues - grid effect always start at the beginning point of the zone (depend on its direction type), and continue to run until this setting or effect mode changed.
-- Keyboard - grid effect start from the position of the light with the name same as pressed key, run one time then stop until key is pressed again. 
-- Event - grid effect start if one of monitoring event happened (see Event Monitoring tab) and continues until event off. Key codes for lights should be defined at "Devices" tab (pressing "Key" button for each light).
-- Ambient - zone lights color follow screen color, like "Ambient" effect mode, other settings are ignored. It does not recommended to set it for more, then one zone.
+找到物理灯后，单击或拖选网格来分配位置，再次单击相同网格单元可取消分配。右键单击或拖选可清空网格单元，左键单击已分配的单元可选择对应灯光和设备。其余灯光在网格中随机着色，物理灯则熄灭。网格是否显示灯光名称可在「设置」页调整。
 
-Effect processing driven by phases, you can use "Global effect" slider to change phase length (default is 100ms, 10 changes per second).  
-Please keep in mind - the shorted length you set, the higher CPU load it will provide!
+## 风扇与电源
 
-Effect types define how the zone should be changed (defined by point and width):
-- Running light - Single color moving zone (Width define it's size).
-- Wave - Color of moving zone fade to background on borders. Size is 2 x width.
-- Gradient - Color from starting point to moving position is a gradient between active and background.
-- Fill - Color from starting point to moving position is an active color.
-- Star Field - Zone lights will emulate night sky view (blink randomly in and out).
-- Fade - Color of moving zone fades between active and background (Width define how wide is the fade).
+![风扇与电源选项卡](img/gui-fans-6.png)
 
-"Speed" slider is about how fast an effect runs (change it state). Possible value is from -80 (condition changed every 80 phases) to +80 (condition changed to 80 each phase).  
-"Width/Length" slider defines the width of the wave in lights, length of flat morph effect or how many star you see in sky for "Star filed" effect.
+在「电源模式」中选择 BIOS 预设，也可直接编辑模式名称。第一项为 Manual（手动），最后一项为 G-mode（如受支持）。G-mode 提高系统性能，并将风扇设为可用的最大转速。**只有 Manual 模式可按曲线控制风扇，其他模式的风扇行为由 BIOS 决定。**
 
-"Random position" check box select new random start point inside zone each time effect start/re-start.  
-"Circle" check box make effect round - effect reverse direction until initial state after reaching zone size limit.
+CPU 模式可分别设置交流供电和电池供电时的 Windows 电源计划加速策略。温度传感器列表显示当前值和最大值，部分 SSD 传感器可能不在列表中。双击传感器可改名，清空名称会恢复 BIOS 默认名称。风扇列表显示当前转速。
 
-"Colors" block into the middle define the color sequence used for zone grid effect.  
-First color are always default background color, the rest are used as a target points for the different effect phases.  
-Use "+" and "-" buttons to add/remove colors there.
+「清除最大值」将温度最大值重置为当前值。风扇列表上方的「X」会删除所选风扇的所有曲线。「检查最大 Boost」检查所选风扇能否超过 100% Boost，曲线区会显示正在测试的 Boost 和转速，过程可能持续几分钟，结果将用于该风扇。可随时点「停止检查」，或用「默认 Boost」恢复 BIOS 默认值。
 
-Check boxes defines how colors will be used in phase sequence:
-- "Per phase" - each new phase will use next color. If it off, effect will run full cycle with one color, then full cycle next one.
-- "Keep background" - first color ("background") will be always used. Otherwise, previous color in sequence will be used as a background.
-- "Random" - all colors will be randomized every new cycle.
+先在左侧选择风扇，再勾选控制它的温度传感器。右侧曲线的横轴为温度，纵轴为 Boost。绿色实线表示所选传感器的曲线，黄色虚线表示其他传感器的曲线。绿点和黄点表示传感器温度和建议 Boost，红点表示所选温度下的当前硬件 Boost，蓝点和青点用于显示转速比例等读数。
 
-If the zone Gauge settings have "Gradient" enabled, zone outside changed area will be filled with gradient color between background at borders and active color at changed area border.  
-If the zone Gauge type set to "Off", all zone lights will morph between background and active colors as phase changed ("width" slider defines how many grades it will have), otherwise gauge settings used for direction and style.
+左键添加或拖动曲线点，右键删除。首尾点不能删除，拖动它们时只会保留 Boost 的改动，松开后温度恢复原位。多个传感器同时控制风扇时取建议 Boost 的最大值。现代设备通常通过 Boost 间接调速，无法指定精确 RPM。
 
-### Devices and Grids tab
+## 配置
 
-!["Devices and Grids" tab](https://github.com/T-Troll/alien-tools/blob/master/Doc/img/gui-devices-6.png?raw=true)
+![配置选项卡](img/gui-profiles-6.png)
 
-This tab dedicated to assign device lights and set it into grids, so it doesn't have Zones block.
+用「+」「−」增删配置。新配置从当前所选配置复制设置。双击名称或按 Enter 可重命名。
 
-Grids block is different, then other light tabs, it have some additional features:
-- You can use sliders near grid to change it size.
-- You can double-click grid name to edit it.
-- You can use "+" and "-" tabs to add new grid/remove current one.
+- 「默认配置」在自动切换找不到匹配时使用。只能设置一个，且不可删除。
+- 「优先配置」优先于其他匹配配置，可覆盖其他配置的前台触发条件。
+- 「调暗灯光」「风扇设置」「软件效果」分别控制调光、风扇与电源参数恢复，以及软件效果。
+- 「运行动作」可在配置激活时启动脚本或应用。
 
-Top-left zone is about devices control - you can select device from list (double-click to change it's name).  
-You can see selected device parameters (IDs, number of assigned lights and API version - or "inactive" if device not connected now).
+![设备效果](img/gui_deviceeffect.png)
 
-Pressing "Clear device" button removes all lights from current device, and, in case the device is in "inactive" status, remove it completely.  
-Press "Balance and Brightness" button to change white color correction for selected device (useful for some old 4-bit-per-color devices), as well as turn overall device brigtness (to balance it across multiply devices). White balance will only works if "Gamma correction" setting is enabled.
+「设备效果」用于设置兼容设备的效果类型、颜色、节奏和颜色模式。APIv5 的逐键 RGB 笔记本键盘支持硬件效果，APIv8 外接键盘还支持按键效果。
 
-Button block into the center is about settings management - press "Detect devices" to look for your devices into application database, use "Save Grids and Lights" and "Load Grids and Lights" to save/load current settings into .csv file (for backup or sharing).
+开启自动切换后，可按键盘快捷键、供电来源或应用切换配置。勾选「键盘」会打开按键选择窗口，「电源」选项匹配交流或电池状态。应用列表可用「+」「−」添加或删除可执行文件或目录，目录包含其子目录。「前台激活时」要求匹配应用处于前台且获得焦点。「添加锁定」将 Windows 锁屏加入应用列表。
 
-Right zone controls assigned lights and currently selected light for selected device.  
-Rightmost is the list of all lights, defined for current device.  
-"Key" button provide dialog window to select current light name and key code by pressing any keyboard key. It's also will be done automatically in case per-key RGB device active. You can also set current light name typing it at name field.  
-4 buttons on top used for navigation between lights:
-- "|<" (or press Shift+Home) - navigate to first assigned light of the current device.
-- "<" (or Shift+Left) - select previous light (by ID).
-- ">" (Shift+Right) - select next light (by ID).
-- ">|" (and also Shift+End) - navigate to last assigned light of the current device.
+在「操作」中勾选要处理的内容。「重置」删除所选配置中对应的内容，「复制当前」从主窗口上方的当前配置复制对应内容。
 
-Left from the lights list is selected light info and control:
-- Physical light ID provided after "Selected Light:" mark
-- "Reset" - Unassigns current light, delete it from all zones, clear it's name and parameters (forget light).
-- Check boxes define light type - "Power button" marks light as a hardware power button (be careful, but app will provide you some hints about it), "Indicator" light set it as a status indicator (like Caps Lock, Wifi, HDD) - some systems use controlled lights for it.  
-Both Power button and indicators can be configured in settings to stay on then the rest of lights are off/dimmed.
-- "Highlight" button defines the color will be used for currently selected light - both for light grid and for physical light.
-- "Key code" informs about keyboard button assigned to light - it will present button name or "Off" if not assigned. This key code used for grid effects trigger.
+自动切换会在找不到匹配项时使用默认配置。优先匹配的配置先于普通匹配项，多个普通应用同时匹配时可能选择其中任一配置。仅前台触发的配置在其应用获得焦点且无优先配置匹配时生效。按键或供电变化会选择第一个匹配的配置，并保持到下次切换或相应按键释放。
 
-Other assigned lights will have random colors at grid and black color for physical lights. You can also enable/disable light names print at grid buttons in Settings tab.
+## 设置
 
-Then you find light position at you physical device (it's highlighted), assign it to the grid - click or click-and drag at grid zone to do it.  
-Click again to remove grid sell from current light, right-click (or click-and-drag) to clear grid cell(s).  
-Left-click at already assigned cell to select corresponding light (and it's device).
+![设置选项卡](img/gui-settings-6.png)
 
-## Fans and Power tab
+**应用设置**
 
-!["Fans and Power" tab](https://github.com/T-Troll/alien-tools/blob/master/Doc/img/gui-fans-6.png?raw=true)
+- 「随 Windows 启动」默认关闭，应用需要提权时可能不生效。「检查更新」默认开启。「启动时最小化」默认关闭。「键盘快捷键」默认开启。
+- 「禁用 AWCC」默认关闭，需要管理员权限。开启后启动应用时尝试停止 AWCC 服务，退出时恢复。
+- 支持的 BIOS 传感器可从 WMI 和 BIOS 读取额外硬件数据，访问可能需要管理员权限。
+- 「网格显示灯光名称」默认关闭。「配置自动切换」默认关闭。可选「桌面时不切换」，避免开始菜单、托盘或桌面激活时切换配置。
 
-Fan settings and BIOS power modes can be defined at this tab.
+**灯光设置**
 
-First, take a look at "Power mode" drop-down - it can control system predefined power modes. For manual fan control switch it to "Manual". You can edit mode name by selecting it and type new name.  
-First power mode always named "Manual", and the last power mode is a special one, named "G-mode" (if supported at you system). It's accelerate performance of the system, but set fans to maximal RPMs available.
+- 「开启灯光」默认开启。「保持电源/指示灯开启」默认开启，可使这类灯在其他灯关闭时保持点亮。
+- 「灯光跟随屏幕状态」默认关闭，启用后屏幕调暗或关闭时灯光随之变化。
+- 「颜色 Gamma 校正」默认开启，让 LED 颜色更接近屏幕颜色。
+- 「启用软件效果」默认开启，具体效果仍由当前配置决定。
+- 「灯光调暗到」默认关闭，向左拖动滑块会进一步调暗。「调暗电源/指示灯」默认关闭。
 
-**Important:** Fans can only be controlled if Power Mode set to "Manual", and will be defined by BIOS value at other modes!
+**风扇与电源设置**
 
-"CPU mode" drop downs can be used to select active Windows Power Plan boost mode (separately for AC and battery power). This settings is extremely useful for Ryzen CPU, but even for Intel it provide a little performance boost (+3% at "Aggressive" for my gear).  
+- 「启用风扇控制，轮询」默认开启，需要管理员权限。轮询间隔以毫秒为单位，控制温度、风扇参数的读取和调节频率。
+- 「恢复电源模式」保存启动时的电源模式，并在退出、睡眠、休眠或重启时恢复。
+- 「启用磁盘传感器」添加设备支持的 S.M.A.R.T. 温度数据。「启用 OC」开启设备支持的超频功能。
+- 「NumLock 指示」在切换电源模式时闪烁 NumLock 指示灯。
 
-"Temperature sensors" list present all hardware sensors found at your BIOS (some SSD sensors can absent into this list), and their current and maximal temperature values.  
-You can change sensor name by double-click on it. In case you remove sensor name (leaving it empty), it will be restored back to default BIOS one.
+**电池模式设置**
 
-"Fans" list presents all fans found into the system and their current RPMs.
+「关闭灯光」「暂停风扇控制」「暂停效果」默认关闭。「调暗灯光」默认开启。使用电池供电时应用相应设置。
 
-"Clear max." button above sensors list reset maximal temperature sensors value to current one.  
-"X" button above fans list REMOVE ALL CURVES (for all sensors) for currently selected fan.
+## 键盘快捷键
 
-"Check Max. boost" button will check possibility of currently selected fan to increase RPM even more, then 100% boost.  
-It will switch curve window to other mode - showing currently tested boost level and resulting RPM.  
-This process can take some minutes, window with final results will be shown after the process ends, and they be used lately for this fan.  
-You can press "Stop check" button at any time to stop max. boost check.  
-Press "Default boost" button at right to reset fan boost to BIOS default values.
+应用运行期间可使用全局快捷键。
 
-There are "Fan curve" graph at the right. It shows currently selected fan temperature/boost curve, as well as current boost.  
-You will see current fan boost at the top if it, and the active fan control curve (green line). The rest of the sensors controlling the same fan marked as yellow dotted lines.  
-Big green and yellow dots present temperature and proposed boost set for every sensor controlling this fan, red one show current hardware boost settings an selected sensor temperature.  
-Blue dots present fan RPMs in percent and ajastment temperature sensor. Cyan dot provides selected fan RPMs.
+- Ctrl+Shift+F12 切换灯光，Ctrl+Shift+F11 切换调暗，Ctrl+Shift+F10 切换软件效果，Ctrl+Shift+F9 切换配置自动切换。
+- Ctrl+Shift+[+] 提高亮度，Ctrl+Shift+[-] 降低亮度。
+- Ctrl+Shift+0…9 按「配置」页顺序切换配置，0 对应默认配置。
+- Ctrl+Alt+0…9 在启用风扇控制时切换电源模式，0 对应 Manual，1…9 对应系统定义的模式。
+- F18（Fn+AlienFX）在点亮、调暗和关闭之间循环。F17（Fn+G 键）切换 G-mode，需要启用风扇控制。
 
-```
-How to use it
-```
+窗口激活时可用 Alt+R 刷新灯光，Alt+M 最小化窗口，Alt+S 保存，Alt+? 打开帮助，Alt+/ 打开关于窗口，Alt+X 退出。
 
-First, select the Fan you want to control from left list.  
-Fan control is temperature sensor-driven, so select and check the sensors you want to use for fan control from sensors list.  
+## 已知问题
 
-After you doing this, currently selected fan settings will be shown at "Fan Curve" window - you will see current fan boost at the top, and the fan control curve for selected sensor (green line).
-The rest of the sensors controlling the same fan marked as yellow dotted lines.  
-Big green and yellow dots present temperature and proposed boost set for every sensor controlling this fan, red one show current hardware boost settings an selected sensor temperature.
-
-Now play with fan control curve - it defines fan boost by temperature level. X axle is temperature, Y axle is boost level.  
-You can left click (and drag until mouse button release) into the curve window to add point or select close point (if any) to move it.  
-You can click right mouse button at the graph point to remove it.  
-
-Please keep in mind:
-- Fan control is indirect at modern systems. You **can not** set exact fan RPMs, but can modify it using "boost" curves.
-- You can't remove first or last point of the curve.
-- If you move first or last point, it will keep its temperature after button release - but you can set other boost level for it.
-- Then fan controlled by multiply sensors, boost will be set to the maximal value across them.
-
-## Profiles tab
-
-!["Profiles" tab](https://github.com/T-Troll/alien-tools/blob/master/Doc/img/gui-profiles-6.png?raw=true)
-
-`"Profiles"` tab control profile settings, like selecting default profile, per-profile monitoring control and automatic switch to this profile then the defined application run.  
-
-Press "+" or "-" buttons to add or remove profile. New profile settings will be copied from currently selected profile.  
-You can double-click or press Enter on selected profile into the list to edit its name.  
-
-Each profile can have settings and triggers switching to it.
-
-The settings are:
-- "Default profile" - Default profile is the one used if "Profile auto switch" enabled, but running applications doesn't fit any other profile. There is can be only one Default profile, and it can't be deleted.
-- "Priority profile" - If this flag enabled, this profile will be chosen upon others. Priority profile overrides "Only then active" setting of the other profiles. 
-- "Dim lights" - Then profile activated, all lights will be dimmed.
-- "Fan settings" - If selected, profile also keep fan and power control settings and restore it then activated.
-- "Software effects" - Enables or disables software effects for selected profile.
-- "Run action" - You can select script/application which will be started after this profile activation.
-
-"Device effects" button open profile settings for device effect (supported for some devices like RGB keyboards):  
-![Device Effects](https://github.com/T-Troll/alien-tools/blob/master/Doc/img/gui_deviceeffect.png?raw=true)  
-At this dialog, you can select device supporting per-device effects and set it parameters - types, colors, tempo, color mode.  
-APIv5 (per-key RGB notebook keyboards) support hardware effect, APIv8 (external keyboards) support both hardware and key press effects.
-
-The next block is "Triggers" - it define cases app should switch to this profile if "Profile auto switch" turned on at "Settings".
-- "Keyboard" check box define this profile can be switched by pressing keyboard key. Upon selected, it will provide key selection dialog to choose the key.
-- "Power" block - if checked, profile will be activated if power source changed to checked state.
-- "Trigger applications" list define folders or applications executable, which will activate selected profile. Press "+" button to add new folder or new application, or select one from the list and press "-" button to delete it. In case you select folder, profile will be triggered if any application from this folder or it's subfolder started.
-- "Only then active" - profile will be activated in case of any application running and foreground (active) and have focus only.
-- "Add lock" button adds Lockscreen application into the list, so profile will be triggered at system lock screen activation.
-
-The block operated by "Reset" and "Copy active" buttons used to clear or copy selected profile settings.  
-Check all types of information you need to operate (colors, effects or fan settings), then press "Reset" button to remove it from selected profile, or "Copy active" button to copy it from active (selected in top drop down box) profile.
-
-In case "Profile auto switch" turned on at "Settings", active profile will be selected automatically according to this rules:
-- If any "Trigger application" from any profile running - "Default" profile selected.
-- If any "Trigger application" from profile with "Priority" setting running - this profile will be selected.
-- If any "Trigger application" from profile running, and it doesn't have "Only when active" trigger, this profile selected (random one of them if more, then one application found in many).
-- If foreground application is one of the "Trigger application" of the profile with "Only when active" flag, and no other application belongs to profile with "Priority" flag running, this profile will be selected.
-- Pressing a key or changing power source will always select first profile with this triggers active. It will stay active until other profile switch happened (or the key released).
-
-## Settings tab
-
-!["Settings" tab](https://github.com/T-Troll/alien-tools/blob/master/Doc/img/gui-settings-6.png?raw=true)
-
-Global application and light system settings collected into this tab.
-
-Application behavior control block at right:
-- "Start with Windows" - Start application at Windows start. It will not work if application request run as admin level (see below) (default - off).
-- "Check for update" - Enables online update check (default - on).
-- "Start minimized" - Hide application window in system tray after start (default - off).
-- "Keyboard shortcuts" - Enables global keyboard hotkeys (default - on).
-- "Disable AWCC" - Application will check active Alienware Control Center service at the each start and will try to stop it (and start back upon exit). It will require "Run as administrator" privilege (default - off).
-- "Use BIOS sensors" - Read additional hardware data from Windows WMI and Alienware BIOS (if fan control enabled). It will require "Run as administrator" privilege (default - off).
-- "Light names on grid" - Shows/hide light names at grid buttons (default - off).
-- "Profile auto switch" - Switch between profiles according of their trigger applications start and finish (default - off).
-  - "Do not switch for desktop" - Profile will not be changed in case start menu/tray/desktop activated by user (default - off).
-
-Light system control options at the left:
-- "Turn on lights" - Global light control system switch. All lights will be off and black if disabled (default - on).
-  - "Keep Power/indicator on" - Power and Indicator lights stay on even if lights turned off (default - on).
-- "Lights follow screen state" - Dim/Fade to black lights then system screen dimmed/off (default - off).
-- "Colour Gamma correction" - Enables colour correction to make them looks close to screen one. It keeps original LED colours if disabled (default - on).
-- "Enable software effects" - Global software effect switch. If it's off, effects always disabled, otherwise effect mode defined by current profile (default - on).
-- "Dim lights" - Dim system lights brightness to desired level (default - off). Slider at the right select desired dimming level (left - high dimming, right - low dimming).
-  - "Dim Power/Indicator lights" - Power Button and Indicator lights will be dimmed as well - and have full brightness otherwise (default - off).
-
-Fan and Power control options at the left-bottom:
-- "Enable fan control" - Enables fan and power control functionality, as well as some additional (Alienware BIOS) temperature sensors. It will require "Run as administrator" privilege (default - on). "Polling" field define how frequantly temperatures and fan parameters readed and controlled (in milliseconds).
-  - "Restore power mode" - System power mode will be stored at application start and restored at quit/sleep/hibernate/restart.
-  - "Enable disk sensors" - This option added S.M.A.R.T. disk/SSD temperature sensors into sensor list (if supported).
-  - "Enable OC" - Turns on oerclocking features if supported.
-  - "Numlock indicator" - Enables NumLock blink at power mode change (useful for full-screen apps active).
-
-Battery operations (power save options) at right-bottom:
-- "Turn off lights" - Lights will turned off at battery power (default - off).
-- "Dim lights" - Dim lights if system running at battery power (default - on).
-- "Pause Fan control" - Fan control and monitoring will be stopped at battery power (default - off).
-- "Pause Effects" - Software effects will be stopped at battery power (default - off).
-
-Interface settings:
-- "Light names on grid" - Shows/hide light names at grid buttons.
-
-
-## Keyboard shortcuts
-
-Global shortcuts (can be operated if application running):
-- CTRL+SHIFT+F12 - enable/disable lights.
-- CTRL+SHIFT+F11 - enable/disable light dimming.
-- CTRL+SHIFT+F10 - enable/disable software effects.
-- CTRL+SHIFT+F9 - enable/disable profile auto switch.
-- CTRL+SHIFT+[+] - increase lights brigtness
-- CTRL+SHIFT+[-] - decrease lights brightness
-- CTRL+SHIFT+0..9 - switch active profile to profile #N (profile order is the same as at "Profiles" tab). "0" is switch to default profile.
-- CTRL+ALT+0..9 - switch active power mode (in case fan control enabled). 0 is for Manual, 1..9 for system-defined modes.
-- F18 (Fn+AlienFX) - cycle light mode (on-dim-off).
-- F17 (Fn+G-key) - toggle G-Mode on and off ("Fan control" should be enabled).
-
-Other shortcuts (operating then application active):
-- ALT+r - refresh all light colors
-- ALT+m - minimize app window
-- ALT+s - save configuration
-- ALT+? - open this help page
-- ALT+/ - about application
-- ALT+x - quit
-
-## Known issues
-- Hardware light effects like breathing, spectrum, rainbow only supported for APIv4 (Tron) lights.
-- Hardware light effects and global effect didn't work with software effects at the same time for APIv4-v5 (hardware design limitation). Disable software effects to use it.
-- DirectX12 games didn't allow access to GPU or frame, so `Ambient` effect will not work, and GPU load will not be correct.
-- Setting a hardware power button light, especially for events, can provide hardware light system acting slow right after color update - next updates will be delayed.
-- Fans can only be controlled in "Manual" mode (BIOS limitation), all other modes utilize BIOS-defined control values.
-- Some BIOSes limit fan RPMs to lower values under heavy system load (Power subsystem have not enough reserves for fans).
-- In case BIOS drives mode set to "Raid", SSD temperatures into fan control will be fake (always 60C) at some systems.
-- It's strongly recommend stopping AWCCService(s) if you plan to use application with "Power Button" related features. Keeping it working can provide unexpected results up to light system freeze.
+- 呼吸、光谱、彩虹等单灯硬件效果只在 APIv4（Tron）灯光上受支持。
+- 受硬件设计限制，APIv4–v5 设备的硬件灯光效果和全局效果可能无法与软件效果同时运行。使用硬件效果时可关闭软件效果。
+- 部分 DirectX 12 游戏期间无法捕获画面或读取 GPU 数据，环境光和 GPU 负载指示可能失效。
+- 硬件电源按钮改色可能暂时拖慢后续灯光更新，尤其是用它显示事件时。
+- 只有 Manual 模式支持手动风扇控制。部分 BIOS 会在高负载时限制风扇转速。
+- 部分系统在 BIOS 使用 RAID 模式时，SSD 温度可能固定显示为 60 °C。
+- 使用硬件电源按钮相关功能前，建议停止 AWCC 服务，以免灯光控制冲突或冻结。
 

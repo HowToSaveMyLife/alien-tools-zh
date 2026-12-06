@@ -1,4 +1,4 @@
-#include "alienrgb-gui.h"
+﻿#include "alienrgb-gui.h"
 #include "EventHandler.h"
 #include "FXHelper.h"
 #include "Common.h"
@@ -47,11 +47,11 @@ AlienRGB_SDK::Afx_device* activeDevice = NULL;
 void ResetPower()
 {
 	if (activeDevice->present && activeDevice->dev->version < AlienRGB_SDK::API_V5) {
-		ShowNotification(&conf->niData, "Warning", "Reassigning power button, please wait...");
+		ShowNotification(&conf->niData, "警告", "正在重新分配电源按钮，请稍候...");
 		AlienRGB_SDK::Afx_lightblock act{ (byte)(keySetLight->flags & ALIENRGB_FLAG_POWER ?
 			 keySetLight->lightid : 127), {{AlienRGB_SDK::AlienFX_A_Power, 3, 0x64}, {AlienRGB_SDK::AlienFX_A_Power, 3, 0x64}} };
 		activeDevice->dev->SetPowerAction(&act);
-		ShowNotification(&conf->niData, "Warning", "You may need to reset light system hardware!");
+		ShowNotification(&conf->niData, "警告", "你可能需要重置灯光系统硬件！");
 	}
 }
 
@@ -142,8 +142,8 @@ BOOL CALLBACK WhiteBalanceDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM 
 void SetLightInfo() {
 	fxhl->TestLight(activeDevice, eLid);
 	keySetLight = conf->afx_dev.GetMappingByDev(activeDevice, eLid);
-	SetDlgItemText(dDlg, IDC_EDIT_NAME, keySetLight ? keySetLight->name.c_str() : "<unused>");
-	SetDlgItemText(dDlg, IDC_STATIC_SCANCODE, keySetLight && keySetLight->scancode ? GetKeyName((WORD)keySetLight->scancode).c_str() : "Off");
+	SetDlgItemText(dDlg, IDC_EDIT_NAME, keySetLight ? keySetLight->name.c_str() : "<未使用>");
+	SetDlgItemText(dDlg, IDC_STATIC_SCANCODE, keySetLight && keySetLight->scancode ? GetKeyName((WORD)keySetLight->scancode).c_str() : "关闭");
 	SetDlgItemInt(dDlg, IDC_LIGHTID, eLid, false);
 	CheckDlgButton(dDlg, IDC_ISPOWERBUTTON, keySetLight && keySetLight->flags & ALIENRGB_FLAG_POWER);
 	CheckDlgButton(dDlg, IDC_CHECK_INDICATOR, keySetLight && keySetLight->flags & ALIENRGB_FLAG_INDICATOR);
@@ -171,7 +171,7 @@ void UpdateDeviceInfo() {
 	char descript[128];
 	sprintf_s(descript, 128, "VID_%04X/PID_%04X, %d lights, %s",
 		activeDevice->vid, activeDevice->pid, (int)activeDevice->lights.size(), 
-		(activeDevice->present ? "APIv" + to_string(activeDevice->dev->version) : " (inactive)").c_str());
+		(activeDevice->present ? "APIv" + to_string(activeDevice->dev->version) : "（未激活）").c_str());
 	SetWindowText(GetDlgItem(dDlg, IDC_INFO_VID), descript);
 	EnableWindow(GetDlgItem(dDlg, IDC_ISPOWERBUTTON), activeDevice->present && activeDevice->dev->version > 0 && activeDevice->dev->version < 5); // v5 and higher doesn't support power button
 	UpdateLightsList();
@@ -431,7 +431,7 @@ BOOL CALLBACK TabDevicesDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 			}
 			break;
 		case IDC_BUT_DEVCLEAR:
-			if (WarningBox(hDlg, "Do you want to clear all device information?")) {
+			if (WarningBox(hDlg, "要清除所有设备信息吗？")) {
 				// remove all lights
 				int ls = (int)activeDevice->lights.size();
 				activeDevice->lights.clear();
@@ -462,7 +462,7 @@ BOOL CALLBACK TabDevicesDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 			break;
 		case IDC_BUT_CLEAR:
 			if (keySetLight) {
-				if (WarningBox(hDlg, "Do you want to remove light?")) {
+				if (WarningBox(hDlg, "要删除这个灯光吗？")) {
 					if (keySetLight->flags & ALIENRGB_FLAG_POWER) {
 						keySetLight->flags = 0;
 						ResetPower();

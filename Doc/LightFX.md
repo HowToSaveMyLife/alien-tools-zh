@@ -1,19 +1,19 @@
-﻿# Dell LightFX emulator
+# Dell LightFX 模拟器
 
-DLL library, which simulates Dell LightFX v2 interfaces, but uses low-level SDK to control lights.  
-It supports any SDK supported devices (any Alienware/G-series notebook, most desktops), except ACPI-controlled lights (some Aurora desktops).  
-If you have any FightFX-enabled game or application, just copy DLL into path or into game/app folder to enable it.  
-NB: You can use `alienfx-cli high-level` commands for test it as well.
+此 DLL 库模拟 Dell LightFX v2 接口，但使用底层 SDK 控制灯光。  
+它支持所有 SDK 支持的设备（任意 Alienware/G 系列笔记本和大多数台式机），但不包括 ACPI 控制的灯光（部分 Aurora 台式机）。  
+如果你的游戏或应用支持 LightFX，只需把 DLL 复制到系统路径或游戏/应用目录即可启用。  
+注意：你也可以使用 `alienfx-cli high-level` 命令进行测试。
 
-## Usage
+## 用法
 
-This library support 100% of LightFX v2 functions and data structures, but with some differences:
-- Some LightFX bugs fixed - for example, light query works now, light positions retrieved correctly, if defined.
-- **Grid position required** to map control IDs to light IDs names and position! So first you need to define devices and lights into `alienfx-gui` or `alienfx-cli probe`!
-- Light zones and positions are mapped from light grids. Each grid divided to left-right-center-top-bottom blocks. "ALL" is the special group, containing all defined lights across all devices.
-- Not only 3 default action types (color, pulse, breath), but also additional 4 types supported for APIv4.
-- Light position only have 3 values for now - from 0 (leftmost, front one, bottom one) to 2 (rightmost, back one, top one). All lights put into the center (value 1) by default.
+此库支持 100% 的 LightFX v2 函数和数据结构，但存在一些差异：
+- 修复了部分 LightFX bug——例如灯光查询现在可用；如果定义了灯光位置，也能正确获取。
+- **必须设置网格位置**才能把控件 ID 映射到灯光 ID、名称和位置！因此，首先要在 `alienfx-gui` 或 `alienfx-cli probe` 中定义设备和灯光！
+- 灯光区域和位置从灯光网格映射。每个网格划分为 left-right-center-top-bottom 区块。“ALL” 是特殊分组，包含所有设备上定义的全部灯光。
+- 除 3 种默认动作类型（color、pulse、breath）外，APIv4 还支持额外的 4 种类型。
+- 目前灯光位置只有 3 个值——从 0（最左、最前、最下）到 2（最右、最后、最上）。所有灯光默认位于中间（值为 1）。
 
-## Known issues
-- Current light color can't be retrieved correctly (will be always zero). Hardware limitation.
-- Default color set do the same like common one (but it's deprecated in Dell LightFX as well).
+## 已知问题
+- 无法正确获取当前灯光颜色（始终返回零）。这是硬件限制。
+- 默认颜色设置与普通颜色设置执行相同操作（Dell LightFX 本身也已弃用默认颜色设置）。

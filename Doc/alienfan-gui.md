@@ -2,67 +2,65 @@
 
 ![AlienFan-GUI](https://github.com/T-Troll/alien-tools/blob/master/Doc/img/alienfan.png?raw=true)
 
-GUI application for fan and power modes control.  
-Then you start it, you will see 2 main windows - Temperature sensors (with current and maximal (press "x" button at list head to reset it to current values) readings) and Fans (with current RPM readings), as well as separate Fan curve (graph).  
-You can also change sensor name by double-click on it. In case you remove sensor name (leaving it empty), it will be restored back to default BIOS one.
+用于风扇和电源模式控制的 GUI 应用。  
+启动后可以看到两个主窗口：温度传感器（显示当前值和最大值；点击列表顶部的 “x” 按钮可把最大值重置为当前值）和风扇（显示当前 RPM），以及一个独立的风扇曲线图。  
+双击传感器可以修改名称。如果清空名称（保持为空），它会恢复为默认 BIOS 名称。
 
-"Power mode" drop down used to select global power mode. Power modes are system-specific, so exact power limit values depends of you gear, you can use third-party tools to check it. You can edit mode name by selecting it and type new name.  
-First power mode always named "Manual", and the last power mode is a special one, named "G-mode" (if supported at you system). It's accelerate performance of the system, but set fans to maximal RPMs available.  
-"CPU mode" drop downs can be used to select active Windows Power Plan boost mode (separately for AC and battery power). This settings is extremely useful for Ryzen CPU, but even for Intel it provide a little performance boost (+3% at "Aggressive" for my gear).  
+“电源模式”下拉框用于选择全局电源模式。电源模式因系统而异，因此确切的功耗限制取决于你的硬件；可以使用第三方工具检查。选中某个模式后直接输入即可修改其名称。  
+第一个电源模式始终名为 “Manual”，最后一个电源模式是特殊模式 “G-mode”（如果系统支持）。它会提升系统性能，但会把风扇设置为可用的最大 RPM。  
+“CPU 模式”下拉框用于选择当前 Windows 电源计划的 boost 模式（可分别为交流供电和电池供电设置）。此设置对 Ryzen CPU 尤其有用；即使是 Intel CPU 也能带来小幅性能提升（在我的设备上，Aggressive 模式约提升 3%）。  
 
-**Important:** Fans can only be controlled if Power Mode set to "Manual", and will be defined by BIOS value at other modes!
+**重要：** 只有电源模式设置为 “Manual” 时才能控制风扇；其他模式下的风扇行为由 BIOS 值决定！
 
-"Clear Max." button above sensors list reset maximal temperature sensors value to current one.  
-"X" button above fans list REMOVE ALL CURVES (for all sensors) for currently selected fan.
+传感器列表上方的 “Clear Max.” 按钮会把所有温度传感器的最大值重置为当前值。  
+风扇列表上方的 “X” 按钮会删除当前所选风扇的全部曲线（针对所有传感器）。
 
-"Check Max. boost" button will check possibility of currently selected fan to increase RPM even more, then 100% boost.  
-It will switch curve window to other mode - showing currently tested boost level and resulting RPM.  
-This process can take some minutes, window with final results will be shown after the process ends, and they be used lately for this fan.  
-You can press "Stop check" button any time to stop max. boost check.  
-Press "Default boost" button to reset fan boost to BIOS default values.
+“Check Max. boost” 按钮会检查当前所选风扇的 RPM 是否能提高到 100% boost 之上。  
+曲线窗口会切换到另一种模式，显示当前测试的 boost 级别和对应的 RPM。  
+这个过程可能需要几分钟。测试结束后会弹出最终结果窗口，结果之后可用于该风扇。  
+随时可以点击 “Stop check” 按钮停止最大 boost 检查。  
+点击 “Default boost” 按钮可把风扇 boost 重置为 BIOS 默认值。
 
 ```
-How to use it
+使用方法
 ```
 
-First, select the Fan you want to control from left list.  
-Fan control is temperature sensor-driven, so select and check the sensors you want to use for fan control from sensors list.  
+首先在左侧列表中选择要控制的风扇。  
+风扇控制由温度传感器驱动，因此需要在传感器列表中勾选要用于风扇控制的传感器。  
 
-After you doing this, currently selected fan settings will be shown at "Fan Curve" window - you will see current fan boost at the top, and the fan control curve for selected sensor (green line).
-The rest of the sensors controlling the same fan marked as yellow dotted lines.  
-Big green and yellow dots present temperature and proposed boost set for every sensor controlling this fan, red one show current hardware boost settings an selected sensor temperature.  
-Now play with fan control curve - it defines fan boost by temperature level. X axle is temperature, Y axle is boost level.  
-You can left click (and drag until mouse button release) into the curve window to add point or select close point (if any) to move it.  
-You can click right mouse button at the graph point to remove it.  
+完成后，当前所选风扇的设置会显示在 “Fan Curve” 窗口中：顶部显示当前风扇 boost，并显示所选传感器的风扇控制曲线（绿色实线）。  
+控制同一风扇的其他传感器会以黄色虚线显示。  
+较大的绿色和黄色圆点表示每个传感器的温度和建议 boost；红色圆点表示当前硬件 boost 设置和所选传感器温度。  
+接下来可以调整风扇控制曲线——它定义了不同温度对应的风扇 boost。X 轴为温度，Y 轴为 boost 级别。  
+在曲线窗口中左键点击（并按住拖动，直到松开鼠标）可以添加点，或选择附近的点来移动它。  
+在图表点上点击鼠标右键可以删除该点。  
 
-Please keep in mind:
-- You can't remove first or last point of the curve.
-- If you move first or last point, it will keep it's temperature after button release - but you can set other boost level for it.
-- Then fan controlled by multiply sensors, boost will be set to the maximal value across them.
-- Fan control is indirect at modern systems. You **can not** set exact fan RPMs, but can modify it using "boost" curves.
+请注意：
+- 无法删除曲线的第一个点或最后一个点。
+- 移动第一个或最后一个点后，松开鼠标时它会保留原来的温度位置，但仍可以设置其他 boost 级别。
+- 当一个风扇由多个传感器控制时，实际 boost 会取所有传感器建议值中的最大值。
+- 现代系统上的风扇控制是间接的。你**无法**设置精确的风扇 RPM，但可以通过 “boost” 曲线修改它。
 
-You can minimize application to tray pressing Minimize button (or the top one), left click on try icon restore application back, right click brings you the context menu for power mode/g-mode change.
+你可以点击最小化按钮（或顶部按钮）把应用最小化到托盘。左键点击托盘图标可恢复应用，右键点击会打开电源模式/G-mode 切换菜单。
 
-There are some settings into application top menu under "Settings":
-- "Start with windows" - Application will run at system start.
-- "Start minimized" - Application hide into tray icon after start.
-- "Keyboard shortcuts" - Global keyboard hotkeys enabled.
-- "NumLock indicator" - If enabled, tool will blink NumLock button at power mode change.
-- "Check for update" - Application will made online update check at start.
-- "Disable AWCC" - In case AWCC service running, it will be stopped and started back then application quit.
-- "Restore power mode" - System power mode will be stored at application start and restored at quit/sleep/hibernate/restart.
-- "Enable OC" - Turn on overclocking features (XMP profile, TCC offset) if supported.
-- "Enable disk sensors" - Adding S.M.A.R.T. - based disk/SDD temperature sensors if avaliable.
+应用顶部菜单 “Settings” 下有一些设置：
+- “Start with windows” - 应用随系统启动。
+- “Start minimized” - 应用启动后隐藏到托盘图标。
+- “Keyboard shortcuts” - 启用全局键盘快捷键。
+- “NumLock indicator” - 启用后，切换电源模式时 NumLock 按键会闪烁。
+- “Check for update” - 应用启动时进行在线更新检查。
+- “Disable AWCC” - 如果 AWCC 服务正在运行，它会停止该服务，并在应用退出时重新启动。
+- “Restore power mode” - 应用启动时保存系统电源模式，并在退出/睡眠/休眠/重启时恢复。
+- “Enable OC” - 在支持时启用超频功能（XMP 配置、TCC offset）。
+- “Enable disk sensors” - 如果可用，添加基于 S.M.A.R.T. 的磁盘/SSD 温度传感器。
 
-## Keyboard shortcuts
+## 键盘快捷键
 
-Global shortcuts (works all time application running):
-- CTRL+ALT+0..N - switch active power mode. 0 is for Manual, 1..N for system-defined
-- F17 (G-key for Dell G-series laptops) - Enable/disable G-Mode (performance mode)
+全局快捷键（应用运行期间始终生效）：
+- CTRL+ALT+0..N - 切换当前电源模式。0 对应 Manual，1..N 对应系统定义的模式。
+- F17（Dell G 系列笔记本上的 G 键） - 启用/禁用 G-Mode（性能模式）。
 
-## Known issues
-- Fans can only be controlled in "Manual" mode (BIOS limitation), all other modes utilize BIOS-defined control values.
-- Some BIOSes limit fan RPMs to lower values under heavy system load (Power subsystem have not enough reserves for fans).
-- In case BIOS drives mode set to "Raid", SSD temperatures into fan control will be fake (always 60C) at some systems.
-
-
+## 已知问题
+- 只有 “Manual” 模式下才能控制风扇（BIOS 限制）；所有其他模式都使用 BIOS 定义的值。
+- 部分 BIOS 会在重负载下把风扇 RPM 限制到较低值（供电系统没有为风扇预留足够余量）。
+- 在某些系统上，如果 BIOS 磁盘模式为 “Raid”，进入风扇控制的 SSD 温度会是假值（始终为 60°C）。

@@ -2,48 +2,46 @@
 
 ![alienfx-mon](https://github.com/T-Troll/alien-tools/blob/master/Doc/img/mon.png?raw=true)
 
-GUI application for system monitoring and tray icons.  
-There are 3 main zones at main application window:
-- Sensors list
-- Selected sensor settings
-- Application settings
+用于系统监控和托盘图标的 GUI 应用。  
+主窗口分为三个区域：
+- 传感器列表
+- 所选传感器设置
+- 应用设置
 
 ```
-How it works
+工作原理
 ```
 
-By default, only Windows Performance-based sensors are enabled.  
-It includes CPU load in percent, Memory load in percent, HDD load in percent, current Battery level, current GPU load (between all GPUs in system) and CPU/GPU temperatures (on some systems).
+默认只启用基于 Windows 性能计数器的传感器。  
+包括 CPU 负载百分比、内存负载百分比、HDD 负载百分比、当前电池电量、当前 GPU 负载（汇总系统中的所有 GPU），以及 CPU/GPU 温度（部分系统支持）。
 
-You can enable 2 more sensor sources (but both of them will require Administrator rights):
-- BIOS sensors. This includes additional temperature sensors, as well as power usage (total and per component) in Watt.
-- Alienware sensors. The values come from Fan control subsystem and includes even more temperature sensors, system fans RPMS and the percent of maximal RPM (not precise at some systems).
+你还可以启用另外两类传感器来源（两者都需要管理员权限）：
+- BIOS 传感器。包括额外的温度传感器，以及功耗（总功耗和分组件功耗，单位为瓦特）。
+- Alienware 传感器。数据来自风扇控制子系统，包括更多温度传感器、系统风扇 RPM，以及相对于最大 RPM 的百分比（部分系统上不准确）。
 
-You can edit sensor name by double-click on it into sensor list. Clearing name will reset it to default BIOS value.  
-"Show hidden" check box switch list between active and hidden sensors.  
-Pressing "Reset Min/Max" button set minimal and maximal values of all sensors to current value.
+在传感器列表中双击传感器可修改名称；清空名称会恢复为默认 BIOS 名称。  
+“显示隐藏项”复选框可在活跃传感器和隐藏传感器之间切换列表。  
+点击“重置最小/最大”按钮会把所有传感器的最小值和最大值设置为当前值。
 
-"Selected sensor settings" block present operations and settings for currently selected sensor:
-- First line is about system tray icon.
-  - "Show in tray" check box enables tray icon with sensor value for this sensor
-  - Color button next to it defines what color will be used. Click it to change the color
-  - "Inverted" check box define how to draw icon. In case it enabled, icon will be drown by selected color and transparent background. If disabled, transparent value will be drawn on selected color background.
-- Second line is about alarm/highlight settings.
-  - "Highlight" check box will change sensor tray icon color to red if triggered
-  - Edit box defines border value to trigger it
-  - "Then lower" check box alter trigger logic. It will alarm/highlight then value equal or higher then border value if off, and lower then border value if off.
-- "Reset" button set selected sensor minimal/maximal value to current value
-- "Hide"("Unhide" in "Show hidden" mode) button hides sensor from list and disables it's icon and alarm, or restore it back to active list.
+“所选传感器设置”区域提供当前选中传感器的操作和设置：
+- 第一行与系统托盘图标相关。
+  - “在托盘中显示”复选框会为该传感器启用带传感器数值的托盘图标。
+  - 旁边的颜色按钮定义图标使用的颜色。点击它可更改颜色。
+  - “反转”复选框定义图标绘制方式。启用后，图标使用所选颜色绘制、背景透明；禁用后，数值以透明方式绘制在所选颜色背景上。
+- 第二行与报警/高亮设置相关。
+  - “高亮”复选框会在条件触发时把传感器托盘图标改为红色。
+  - 输入框定义触发阈值。
+  - “低于时触发”复选框会改变触发逻辑。禁用时，数值达到或超过阈值即报警/高亮；启用时，数值低于阈值才报警/高亮。
+- “重置”按钮会把所选传感器的最小值/最大值设置为当前值。
+- “隐藏”（在“显示隐藏项”模式下显示为“取消隐藏”）按钮可以把传感器从列表中隐藏，同时禁用其图标和报警；再次点击则恢复为活跃传感器。
 
-In tray menu, you can left-click any sensor icon to bring application to front or right-click for context menu.  
-Then you click at main application icon, selection at list will not changes, in case you click to sensor tray icon it will be selected into list.  
-From context menu you can restore main app window, pause/resume sensor value updates, reset minimal and maximal values (for selected or all sensors if you click sensor or main icon) and quit application.  
-Hover the mouse above icon reveal small tool tip - with the sensor name, minimal, maximal and current value.
+在托盘菜单中，左键点击任意传感器图标可把应用带到前台，右键点击可打开上下文菜单。  
+点击主应用图标时，列表中的选择不会变化；点击传感器托盘图标时，该传感器会被选中到列表中。  
+通过上下文菜单可以恢复主应用窗口、暂停/恢复传感器数值更新、重置最小值和最大值（点击传感器图标时针对所选传感器，点击主图标时针对全部传感器），以及退出应用。  
+把鼠标悬停在图标上会显示小型提示，内容包括传感器名称、最小值、最大值和当前值。
 
-Settings block at the right part of application window provide additional functionality:
-- "Start with Windows" - application will be run at Windows start
-- "Check for updates" - application will check GitHub for newer version at start
-- "Start minimized" - application will hide to system tray after start
-- "Refresh every ... ms" - pause between sensor information updates
-
-
+应用窗口右侧的设置区域提供额外功能：
+- “随 Windows 启动” - 应用会在 Windows 启动时自动运行。
+- “检查更新” - 应用启动时会到 GitHub 检查新版本。
+- “启动时最小化” - 应用启动后隐藏到系统托盘。
+- “刷新间隔 ... ms” - 两次传感器信息更新之间的间隔。
